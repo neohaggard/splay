@@ -50,13 +50,7 @@ export class Studio {
   inside(id: string) { return this.screen(id).locator("iframe").contentFrame() }
 
   async ready(): Promise<void> { await expect(this.page.locator(".board[data-up]")).toHaveCount(16, { timeout: 90_000 }) }
-
-  /** Flies to a screen, and waits until it stands still. On a busy computer that takes longer than the half second it should. */
-  async zoomTo(id: string): Promise<void> {
-    await this.page.locator(`[data-screen-row="${id}"]`).dblclick()
-    const place = async () => JSON.stringify(await this.screen(id).boundingBox())
-    for (let last = "", now = await place(); now !== last; [last, now] = [now, await place()]) await this.page.waitForTimeout(800)
-  }
+  async zoomTo(id: string): Promise<void> { await this.page.locator(`[data-screen-row="${id}"]`).dblclick(); await this.page.waitForTimeout(800) }
 
   /** Presses some words on a screen, wherever they are. */
   async press(id: string, words: string, how: "click" | "deep" | "double" = "click"): Promise<void> {

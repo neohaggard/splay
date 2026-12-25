@@ -40,7 +40,8 @@ class Desktop {
 
   /** Starts it and resolves to its first window. */
   async start(): Promise<Studio> {
-    this.app = await _electron.launch({ executablePath: program, env: this.env })
+    // A Mac stops moving what is in a covered window, so a click would land where a screen was. Playwright starts its own browser this way too
+    this.app = await _electron.launch({ executablePath: program, args: ["--disable-backgrounding-occluded-windows"], env: this.env })
     await this.app.evaluate(({ dialog, shell }) => {
       const asked = ((globalThis as unknown as { asked: Asked }).asked = { messages: [], links: [] } as Asked)
       dialog.showMessageBox = (async (_window: unknown, options: Asked["messages"][number]) => { asked.messages.push({ message: options.message, detail: options.detail }); return { response: 0, checkboxChecked: false } }) as unknown as typeof dialog.showMessageBox
@@ -81,12 +82,6 @@ class Desktop {
       BrowserWindow.getFocusedWindow = () => BrowserWindow.fromId(id)
     }, [folder, await (await this.running.browserWindow(page)).evaluate((window) => window.id)] as const)
     await this.menu("File", "Open App…")
-  }
-
-  /** Brings a window to the front. A Mac stops drawing one that is wholly behind another, and then it can't be used either. */
-  async front(page: Page): Promise<void> {
-    await (await this.running.browserWindow(page)).evaluate((window) => window.focus())
-    await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe("visible")
   }
 
   /** Closes a window the way its red button does. */
@@ -218,7 +213,6 @@ step("starting it again shows the one that runs", async () => {
 })
 
 step("an edit made just before a window closes is kept, and its app ends without the other", async () => {
-  await desktop.front(second.page)
   await second.zoomTo("/")
   await second.press("/", "Get in before nine", "deep")
   await expect(second.settings.getByRole("textbox", { name: "Text size" })).toBeVisible()
