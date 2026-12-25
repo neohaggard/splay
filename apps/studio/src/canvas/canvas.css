@@ -1,0 +1,45 @@
+.world { position: absolute; inset: 0 auto auto 0; width: 0; height: 0; transform-origin: 0 0; --u: calc(1px / var(--z)); }
+
+/* Drawn in the world, sized on the screen: labels and handles keep their size while everything else zooms. */
+.steady { transform: scale(calc(1 / var(--z))); transform-origin: 0 100%; }
+
+/* ── Sheets: a screen, face down until it is really there ── */
+.board { position: absolute; transition: transform 640ms var(--ease-deal); transition-delay: var(--deal-delay, 0ms); }
+.board[data-hand] { transform: translate(var(--hx), var(--hy)) rotate(var(--ha)) scale(var(--hs)); transform-origin: 50% 128%; }
+.board:not([data-hand]) { transform-origin: 50% 128%; }
+.board[data-hand][data-settling] { transition-duration: 420ms; }
+.sheet-face { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: var(--raise); box-shadow: var(--card); }
+.sheet-back { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); background: var(--hue); box-shadow: var(--card); color: oklch(0.2 0.03 160); }
+.sheet-back::before { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from -3deg at 50% 118%, oklch(1 0 0 / 0.17) 0deg 6deg, transparent 6deg 12deg); }
+.sheet-face, .sheet-back { transition: scale 170ms cubic-bezier(0.5, 0, 0.9, 0.5); }
+.board[data-up] .sheet-back { scale: 0 1; }
+.board[data-up] .sheet-face { transition: scale 230ms var(--ease-out) 165ms; }
+.board:not([data-up]) .sheet-face { scale: 0 1; }
+.board[data-up] .sheet-back { transition-delay: var(--flip-delay, 0ms); }
+.board[data-up] .sheet-face { transition-delay: calc(var(--flip-delay, 0ms) + 165ms); }
+
+/* The sample's sheets are already face up: the picture is the screen, and the live one takes its place without a turn. */
+.board[data-cover] .sheet-face, .board[data-cover] .sheet-back { scale: 1; }
+.board[data-cover] .sheet-face { transition: opacity 260ms var(--ease-out) var(--flip-delay, 0ms); }
+.board[data-cover]:not([data-up]) .sheet-face { opacity: 0; }
+
+.flow { fill: none; stroke-width: calc(1.75px / var(--z)); stroke-linecap: round; transition: opacity 180ms; }
+.flow[data-draw] { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 620ms var(--ease-out) backwards; animation-delay: var(--draw-delay, 0ms); }
+.flow-ends { animation: ends 240ms backwards; animation-delay: var(--draw-delay, 0ms); }
+@keyframes ends { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+
+/* ── Selection: a light edge outside the line keeps it readable over any app ── */
+.mark { position: absolute; pointer-events: none; box-shadow: 0 0 0 calc(var(--w, 1.5) * var(--u)) var(--pick), 0 0 0 calc((var(--w, 1.5) + 1) * var(--u)) oklch(1 0 0 / 0.75); }
+.mark[data-kind="hover"] { --w: 1.25; box-shadow: 0 0 0 calc(1.5 * var(--u)) color-mix(in oklch, var(--pick) 80%, transparent); }
+.mark[data-kind="ghost"] { box-shadow: 0 0 0 calc(1.25 * var(--u)) var(--pick), 0 0 0 calc(2.25 * var(--u)) oklch(1 0 0 / 0.6); background: color-mix(in oklch, var(--pick) 14%, transparent); animation: ghost 240ms var(--ease-out) backwards; }
+@keyframes ghost { from { opacity: 0; scale: 1.06; } }
+.mark-sheet { position: absolute; inset: 0; transform-origin: 0 100%; box-shadow: 0 0 0 calc(1.25 * var(--u)) color-mix(in oklch, var(--pick) 62%, transparent); animation: fan-in 260ms var(--ease-out) backwards; }
+@keyframes fan-in { from { transform: none; } }
+
+.knob { position: absolute; width: 9px; height: 9px; margin: -4.5px; background: #fff; border: 1.5px solid var(--pick); border-radius: 2px; box-shadow: 0 1px 2px oklch(0 0 0 / 0.25); }
+.knob::after { content: ""; position: absolute; inset: -7px; }
+.band { position: absolute; cursor: ns-resize; background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--pick) 42%, transparent) 0 calc(1.2 * var(--u)), color-mix(in oklch, var(--pick) 13%, transparent) calc(1.2 * var(--u)) calc(5 * var(--u))); opacity: 0; transition: opacity 110ms; }
+.band[data-x] { cursor: ew-resize; }
+.band:hover, .band[data-on] { opacity: 1; }
+.readout { position: absolute; white-space: nowrap; border-radius: 5px; background: var(--pick); color: #fff; padding: 2px 6px; font-weight: 560; font-size: 11px; line-height: 15px; font-variant-numeric: tabular-nums; }
