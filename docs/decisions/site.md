@@ -15,3 +15,6 @@
 **The runtime's origin check is replaced for the site's copy only.** On your computer it answers only pages on your computer. Here it answers only the site it's part of. The build stops if that check moves in the source.
 
 **A build can't name the computer it was made on.** `scripts/private.ts` fails the build if a home folder or a temporary path appears in it. `bun run check:public` looks through every file that would be committed, and for the names of other projects on this computer too. *Turned down:* looking for project names in every build, because a folder called "notes" would stop a stranger's build.
+
+**The site starts light, whatever the computer prefers.** The pictures and the sample are at their clearest in light, and everyone sees
+the same first page. The button in the bar switches to dark and keeps the choice. *Cost:* someone who lives in dark mode presses it once.

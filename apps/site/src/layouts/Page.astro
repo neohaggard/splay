@@ -16,9 +16,7 @@ const card = Astro.site ? new URL(`${base}/card.png`, Astro.site).href : `${base
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#e1e5e2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0e0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e1e5e2" />
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site).href} />}
     <meta property="og:type" content="website" />
@@ -32,14 +30,13 @@ const card = Astro.site ? new URL(`${base}/card.png`, Astro.site).href : `${base
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
     <script is:inline>
-      // Before anything is drawn: the theme you chose here, or the one your computer uses
+      // Before anything is drawn: light, unless you chose dark here
       (() => {
-        const dark = matchMedia("(prefers-color-scheme: dark)"), root = document.documentElement
+        const root = document.documentElement
         let kept = null
         try { kept = localStorage.getItem("splay-site-theme") } catch {}
-        root.dataset.theme = kept ?? (dark.matches ? "dark" : "light")
+        root.dataset.theme = kept ?? "light"
         root.classList.add("js")
-        dark.addEventListener("change", () => { if (!kept) { root.dataset.theme = dark.matches ? "dark" : "light"; dispatchEvent(new Event("themechange")) } })
       })()
     </script>
     <noscript><style is:inline>.theme { display: none !important; }</style></noscript>
@@ -73,8 +70,12 @@ const card = Astro.site ? new URL(`${base}/card.png`, Astro.site).href : `${base
       follow()
       addEventListener("scroll", follow, { passive: true })
 
-      // Pictures follow the page's theme, whatever the computer prefers
-      const pictures = () => document.querySelectorAll<HTMLSourceElement>("source[data-dark]").forEach((source) => { source.media = document.documentElement.dataset.theme === "dark" ? "all" : "not all" })
+      // Pictures and the browser's own bar follow the page's theme
+      const pictures = () => {
+        const dark = document.documentElement.dataset.theme === "dark"
+        document.querySelector<HTMLMetaElement>("meta[name=theme-color]")!.content = dark ? "#0a0e0c" : "#e1e5e2"
+        document.querySelectorAll<HTMLSourceElement>("source[data-dark]").forEach((source) => { source.media = dark ? "all" : "not all" })
+      }
       pictures()
       addEventListener("themechange", pictures)
 

@@ -33,7 +33,7 @@ class StudioShoot {
         const page = await browser.newPage({ viewport: SIZE, deviceScaleFactor: 2, colorScheme: scheme })
         await page.goto(address)
         await page.waitForTimeout(12_000)
-        await this.whole(page, scheme)
+        if (scheme === "light") await this.whole(page)
         await this.typing(page, scheme)
         await page.close()
       }
@@ -54,8 +54,8 @@ class StudioShoot {
     })
   }
 
-  /** The whole studio, with a card selected and its code beside it. */
-  private async whole(page: Page, scheme: string): Promise<void> {
+  /** The whole studio, for the README: a card selected and its code beside it. */
+  private async whole(page: Page): Promise<void> {
     const box = await this.first(page)
     // From the card's words outwards to the card, in its own file, where its spacing is written
     await page.keyboard.down("Meta")
@@ -65,7 +65,7 @@ class StudioShoot {
     for (let i = 0; i < 5 && (await chosen.innerText()) !== "PressableLink"; i++) { await page.keyboard.press("Shift+Enter"); await page.waitForTimeout(500) }
     if ((await chosen.innerText()) !== "PressableLink") throw new Error("The card couldn't be selected.")
     await page.waitForTimeout(1500)
-    await sharp(await page.screenshot()).resize(2160).webp({ quality: 82 }).toFile(join(out, `studio-${scheme}.webp`))
+    await sharp(await page.screenshot()).resize(2160).webp({ quality: 82 }).toFile(join(out, "studio-light.webp"))
   }
 
   /** Someone types over the first screen's title. Nothing is kept: the page closes before Enter. */

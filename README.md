@@ -1,7 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/site/public/studio-dark.webp">
-  <img src="apps/site/public/studio-light.webp" alt="Splay showing all sixteen screens of an Expo app on one canvas, with one element selected and its source code beside it">
-</picture>
+<img src="apps/site/public/studio-light.webp" alt="Splay showing all sixteen screens of an Expo app on one canvas, with one element selected and its source code beside it">
 
 # Splay
 

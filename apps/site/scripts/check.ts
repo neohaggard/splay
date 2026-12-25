@@ -96,6 +96,21 @@ describe("every page", () => {
     })
   })
 
+  test("it starts light on a computer set to dark, and the button's choice is kept", async () => {
+    await visit("/docs/", { colorScheme: "dark" }, async (page) => {
+      const picture = page.locator("img[src*='typing-light']"), theme = () => page.evaluate(() => document.documentElement.dataset.theme)
+      const shown = async () => { await picture.scrollIntoViewIfNeeded(); await page.waitForTimeout(300); return picture.evaluate((image) => (image as HTMLImageElement).currentSrc) }
+      assert.equal(await theme(), "light")
+      assert.match(await shown(), /typing-light/)
+      // The bar leaves while you read down, and comes back at the top
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }))
+      await page.locator(".theme").click()
+      assert.match(await shown(), /typing-dark/)
+      await page.reload()
+      assert.equal(await theme(), "dark")
+    })
+  })
+
   test("the card and the icon are there", async () => {
     for (const file of ["card.png", "favicon.svg"]) assert.ok(existsSync(join(dist, file)), file)
   })
