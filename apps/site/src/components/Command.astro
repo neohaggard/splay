@@ -1,0 +1,27 @@
+---
+/** Lines to run in a terminal, with one button that copies them all. */
+interface Props { lines: string[] }
+const { lines } = Astro.props
+---
+<div class="command">
+  <pre tabindex="0"><code>{lines.map((line) => <span>{line.split(/(?<=\/)(?!\/)/).map((part) => <>{part}<wbr /></>)}</span>)}</code></pre>
+  <button type="button" data-copy={lines.join("\n")}>Copy</button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-copy]")) button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(button.dataset.copy!).then(() => { button.textContent = "Copied" }, () => { button.textContent = "Select and copy" })
+    setTimeout(() => { button.textContent = "Copy" }, 1600)
+  })
+</script>
+
+<style>
+  .command { position: relative; }
+  pre { margin: 0; padding: 24px 92px 24px 22px; }
+  code { font-size: 14.5px; line-height: 28px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* A long line breaks after a slash and goes on below, set in, so it still reads as one */
+  span { display: block; padding-left: 2ch; text-indent: -2ch; }
+  button { position: absolute; top: 14px; right: 14px; min-height: 36px; padding: 0 13px; border-radius: 8px; background: var(--well); font-size: 14px; font-weight: 600; transition: background-color 120ms; }
+  button::after { content: ""; position: absolute; inset: -6px; }
+  button:hover { background: var(--well-2); }
+</style>

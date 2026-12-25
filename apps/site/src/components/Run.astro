@@ -1,0 +1,40 @@
+---
+import { INSTALL, REPO, SAMPLE } from "../data/commands"
+import Command from "./Command.astro"
+import Fan from "./Fan.astro"
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "")
+---
+<section class="run rays" id="run" aria-labelledby="run-title">
+  <div class="wrap">
+    <div class="words">
+      <h2 id="run-title">Try it on your app</h2>
+      <p>With Node 22.23.4 or newer, these lines install Splay and open its sample app in your browser.</p>
+      <p>To open your own app, give its folder in place of <code>--sample</code>.</p>
+    </div>
+    <div class="paper">
+      <Command lines={[INSTALL, SAMPLE]} />
+      <p><a href={`${base}/docs/`}>Read the docs</a><a href={REPO}>Source on GitHub</a></p>
+    </div>
+  </div>
+  <footer class="wrap">
+    <span class="logo"><Fan count={4} size={26} open colours />Splay</span>
+    <span>Free and open source, Apache-2.0</span>
+  </footer>
+</section>
+
+<style>
+  .run { --ray-x: 50%; --ray-y: 132%; --ray: 4.5deg; position: relative; background-color: var(--fan-0); color: var(--back-ink); padding-top: clamp(88px, 15svh, 160px); overflow: clip; }
+  .run > .wrap:first-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(32px, 5vw, 96px); align-items: end; min-height: min(62svh, 640px); }
+  h2 { font-size: clamp(42px, 6.6vw, 108px); }
+  .words > p { margin-top: 24px; max-width: 480px; font-size: clamp(17px, 1.25vw, 20px); font-weight: 500; }
+  .words > p + p { margin-top: 12px; }
+  .paper { border-radius: 16px; background: var(--sheet); color: var(--ink); box-shadow: var(--lift); overflow: hidden; }
+  .paper > p { display: flex; justify-content: space-between; gap: 16px; padding: 15px 22px; border-top: 1px solid var(--line); font-size: 15px; }
+  .paper span { color: var(--ink-2); }
+  footer { display: flex; align-items: center; justify-content: space-between; margin-top: clamp(64px, 12svh, 130px); padding-block: 26px; font-size: 15px; font-weight: 540; }
+  .logo { display: inline-flex; align-items: center; gap: 9px; font-stretch: 125%; font-weight: 760; font-size: 18px; letter-spacing: -0.035em; }
+  .logo :global(svg) { --fan-0: var(--raise); }
+  @media (max-width: 899px) { .run > .wrap:first-child { grid-template-columns: 1fr; align-items: start; min-height: 0; } }
+  @media (max-width: 599px) { .paper :global(pre) { padding: 22px 14px 22px 18px; } .paper :global(code) { font-size: 12.2px; } }
+</style>

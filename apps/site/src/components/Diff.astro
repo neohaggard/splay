@@ -1,0 +1,103 @@
+---
+/** The whole consequence of an edit, at the size it deserves. It starts with the edit the sample invites, and follows the visitor's own. */
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+const source = JSON.parse(readFileSync(join(process.cwd(), "public/sample/source.json"), "utf8")) as Record<string, string>
+const file = "src/components/meet-card.tsx", line = source[file]!.split("\n").findIndex((text) => /^\s+padding: space\.lg,/.test(text)) + 1
+if (!line) throw new Error("The sample's card changed. Choose another line for the diff.")
+---
+<section class="diff" aria-labelledby="diff-title">
+  <div class="wrap top">
+    <h2 id="diff-title">Your code is the design file</h2>
+    <p class="lede">There is no Splay document to save, sync or lose. Drag that card, and this is everything that happens to your project.</p>
+  </div>
+  <div class="change" data-diff>
+    <p class="wrap where"><code data-file>{file}</code><span data-count>1 line</span></p>
+    <pre class="cut" aria-label="Before"><span class="wrap"><i>{line}</i><b>−</b><code>padding: space.lg,</code></span></pre>
+    <pre class="add" aria-label="After"><span class="wrap"><i>{line}</i><b>+</b><code>padding: space.xl,</code></span></pre>
+  </div>
+  <dl class="wrap facts">
+    <div><dt>Nothing is added</dt><dd>Opening an app adds no package, setting or file to it. Splay keeps its own notes in <code>~/.splay</code>.</dd></div>
+    <div><dt>Nothing is reformatted</dt><dd>Splay replaces the characters that change. The rest of the file stays as you wrote it.</dd></div>
+    <div><dt>Everything can be undone</dt><dd>Each edit is one step back. If you’ve since changed the same place yourself, Splay stops and says so.</dd></div>
+    <div><dt>Your agent fits right in</dt><dd>Let any coding agent write the big changes. They show up on the canvas when the file is saved, and undo leaves them alone.</dd></div>
+  </dl>
+</section>
+
+<script>
+  import type { FileChange } from "@splay/protocol"
+
+  /** Follows what the visitor changed on the live screen. */
+  class DiffView {
+    private readonly start: string
+
+    constructor(private readonly root: HTMLElement) {
+      this.start = root.innerHTML
+      addEventListener("splay:diff", (event) => this.show((event as CustomEvent<FileChange[]>).detail))
+    }
+
+    private show(files: FileChange[]): void {
+      const changes = files.flatMap(({ file, before, after }) => this.lines(before, after).map((line) => ({ file, ...line })))
+      if (!changes.length) return void (this.root.innerHTML = this.start)
+      const pairs = changes.slice(-2), last = pairs.at(-1)!
+      const row = (kind: "cut" | "add", line: number, text: string) => {
+        const pre = document.createElement("pre"), wrap = document.createElement("span"), number = document.createElement("i"), sign = document.createElement("b"), code = document.createElement("code")
+        pre.className = kind
+        pre.setAttribute("aria-label", kind === "cut" ? "Before" : "After")
+        wrap.className = "wrap"
+        number.textContent = String(line)
+        sign.textContent = kind === "cut" ? "−" : "+"
+        code.textContent = text.trim()
+        wrap.append(number, sign, code)
+        pre.append(wrap)
+        return pre
+      }
+      const where = this.root.querySelector(".where")!
+      where.querySelector("[data-file]")!.textContent = last.file
+      where.querySelector("[data-count]")!.textContent = `${changes.length} ${changes.length === 1 ? "line" : "lines"}${files.length > 1 ? ` in ${files.length} files` : ""}, by you`
+      this.root.replaceChildren(where, ...pairs.flatMap(({ line, before, after }) => [...(before === null ? [] : [row("cut", line, before)]), ...(after === null ? [] : [row("add", line, after)])]))
+    }
+
+    /** The lines that differ. Sample edits replace lines or add a few, so matching from both ends is enough for each. */
+    private lines(before: string, after: string): { line: number; before: string | null; after: string | null }[] {
+      const a = before.split("\n"), b = after.split("\n")
+      if (a.length === b.length) return a.flatMap((text, i) => (text === b[i] ? [] : [{ line: i + 1, before: text, after: b[i]! }]))
+      let head = 0, tail = 0
+      while (head < Math.min(a.length, b.length) && a[head] === b[head]) head++
+      while (tail < Math.min(a.length, b.length) - head && a.at(-1 - tail) === b.at(-1 - tail)) tail++
+      const cut = a.slice(head, a.length - tail), add = b.slice(head, b.length - tail)
+      return Array.from({ length: Math.max(cut.length, add.length) }, (_, i) => ({ line: head + i + 1, before: cut[i] ?? null, after: add[i] ?? null }))
+    }
+  }
+  new DiffView(document.querySelector<HTMLElement>("[data-diff]")!)
+</script>
+
+<style>
+  .diff { background: var(--sheet); padding-block: clamp(88px, 14svh, 150px) clamp(72px, 11svh, 120px); }
+  .top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 20px clamp(32px, 6vw, 110px); align-items: end; }
+  .top .lede { max-width: 440px; justify-self: end; }
+  .change { margin-top: clamp(40px, 7svh, 72px); }
+  .change :global(.where) { display: flex; gap: 14px; margin-bottom: 14px; font-size: 15px; color: var(--ink-2); }
+  .change :global(.where code) { font-size: 14px; color: var(--ink); }
+  .change :global(pre) { overflow: hidden; }
+  .change :global(.cut) { background: var(--bad-soft); }
+  .change :global(.add) { background: var(--good-soft); animation: arrive 520ms var(--ease-out); }
+  .change :global(pre .wrap) { display: flex; align-items: center; min-height: clamp(76px, 9vw, 150px); font-family: var(--mono); font-stretch: 78%; font-size: clamp(22px, 4.7vw, 82px); letter-spacing: -0.02em; line-height: 1.1; }
+  .change :global(i) { flex: none; width: 3.1em; font-size: max(12px, 0.3em); font-style: normal; color: var(--ink-3); letter-spacing: 0; }
+  .change :global(b) { flex: none; width: 1em; font-weight: 400; }
+  .change :global(.cut b) { color: var(--bad); }
+  .change :global(.add b) { color: var(--good); }
+  .change :global(pre code) { font-size: 1em; font-weight: 420; letter-spacing: inherit; white-space: pre; }
+  .change :global(.cut code) { color: color-mix(in oklch, var(--ink) 62%, var(--bad-soft)); }
+  @keyframes arrive { from { background: color-mix(in oklch, var(--good) 30%, var(--good-soft)); } }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px clamp(28px, 4vw, 72px); margin-top: clamp(40px, 7svh, 72px); }
+  .facts dt { font-stretch: 112%; font-weight: 680; font-size: 19px; letter-spacing: -0.012em; }
+  .facts dd { margin-top: 6px; color: var(--ink-2); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 1199px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 899px) {
+    .top { grid-template-columns: 1fr; } .top .lede { justify-self: start; max-width: 560px; }
+    .facts { grid-template-columns: 1fr; gap: 22px; }
+    .facts > div { max-width: 560px; }
+  }
+</style>

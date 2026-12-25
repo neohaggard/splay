@@ -1,0 +1,148 @@
+---
+import Fan from "../components/Fan.astro"
+import "./live.css"
+import { hueOf, pictureOf, sample } from "./project"
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "")
+const picture = (screen: (typeof sample.screens)[number], scheme: "light" | "dark") => `${base}/sample/screens/${pictureOf(screen, scheme)}.webp`
+---
+<section class="tour" data-base={base} aria-label="Splay, on its sample app">
+  <div class="stage" data-step="0">
+    <div class="view">
+      <div class="world">
+        <svg class="flows" width="1" height="1" aria-hidden="true"></svg>
+        <div class="parts" aria-hidden="true">
+          {sample.sections.map((section) => <div class="part" data-part={section.id} style={`color: var(--fan-ink-${section.hue})`}><span><Fan count={sample.screens.filter((screen) => screen.section === section.id).length} size={18} open hue={section.hue} />{section.name}</span></div>)}
+        </div>
+        {sample.screens.map((screen, i) => (
+          <div class="board" data-screen={screen.id} style={`--i: ${i}; --hue: var(--fan-${hueOf(screen)})`}>
+            <div class="back rays" aria-hidden="true"><b>{screen.title}</b></div>
+            <div class="face">
+              <picture>
+                <source data-dark media="(prefers-color-scheme: dark)" srcset={picture(screen, "dark")} />
+                <img src={picture(screen, "light")} width="402" height="874" alt={`Shoal, ${screen.title}`} decoding="async" />
+              </picture>
+            </div>
+          </div>
+        ))}
+        <div class="ink" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="deal" aria-label="Deal the screens onto the canvas"></button>
+      <p class="name" aria-hidden="true"></p>
+    </div>
+
+    <div class="step hero" data-step="0">
+      <h1>See your whole Expo app at once</h1>
+      <div class="aside">
+        <p class="lede">Splay opens your real project and lays every screen on one canvas, running. Click anything, change it, and the edit lands in your source file.</p>
+        <p class="actions"><a class="button" href="#run">Install Splay</a><a class="button quiet" href="#edit">Try it on this page</a></p>
+        <p class="status">Free and open source. Early, so expect changes.</p>
+      </div>
+    </div>
+
+    <div class="step note" data-step="1">
+      <h2>Every screen, in its place</h2>
+      <p class="lede">Splay found these {sample.screens.length} screens in the files of Shoal, its sample app, and grouped them the way the app is built. In Splay they all run. Here, all but one are pictures.</p>
+    </div>
+
+    <div class="step note" data-step="2">
+      <h2>Drag the card. <br />Read the line.</h2>
+      <p class="lede">This screen is running, and so is Splay’s engine, on the app’s real source. Drag the card’s striped edges, or click anything else.</p>
+    </div>
+
+    <div class="panel" aria-live="off"></div>
+  </div>
+  <div class="marks" aria-hidden="true"><i></i><i id="canvas"></i><i id="edit"></i></div>
+</section>
+<noscript><style is:global>.stage { position: static !important; height: auto !important; } .view { position: static !important; height: auto !important; } .world { display: flex; flex-wrap: wrap; gap: 12px; padding: 24px; } .board { position: static !important; width: 120px !important; height: 261px !important; } .board .back { display: none; } .board { visibility: visible !important; } .board .face { position: static !important; scale: 1 !important; border-radius: 14px !important; } .board img { width: 120px; height: 261px; } .step { position: static !important; opacity: 1 !important; padding: 80px 24px 0; } .tour { height: auto !important; } .panel, .part, .deal { display: none !important; }</style></noscript>
+
+<script>
+  import { Stage } from "./stage"
+  new Stage(document.querySelector<HTMLElement>(".tour")!).start()
+</script>
+
+<style is:global>
+  .tour { position: relative; height: 460svh; }
+  .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; --z: 1; --u: calc(1px / var(--z)); }
+  .marks { position: absolute; inset: 0; pointer-events: none; }
+  .marks i { position: absolute; width: 1px; height: 1px; top: 0; scroll-margin-top: 0; }
+  #canvas { top: 125svh; } #edit { top: 250svh; }
+
+  .view { position: absolute; inset: 0; transition: clip-path 760ms var(--ease-deal); }
+  .world { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; transform: translate(var(--vx, 0), var(--vy, 0)) scale(var(--z)); }
+  .stage[data-moves] .world { transition: transform 900ms cubic-bezier(0.5, 0, 0.12, 1); }
+
+  /* A screen: face down until its picture is there, then it turns over, as in the studio. */
+  .board { position: absolute; width: 402px; height: 874px; transform-origin: 50% 125%; left: var(--x); top: var(--y); z-index: calc(100 - var(--i)); }
+  .stage:not([data-ready]) .board { visibility: hidden; }
+  .stage[data-moves] .board { transition: transform 640ms var(--ease-deal) calc(var(--i) * 42ms); }
+  .stage[data-opening] .board { transition: transform 1100ms var(--ease-deal); }
+  .stage[data-held] .board { transition: transform 260ms var(--ease-out); }
+  .board[data-hand] { transform: translate(var(--hx), var(--hy)) rotate(var(--ha)) translateY(var(--up, 0px)) scale(var(--hs)); }
+  .back, .face { position: absolute; inset: 0; overflow: hidden; border-radius: 48px; box-shadow: var(--card); }
+  .back { background-color: var(--hue); color: var(--back-ink); transition: scale 170ms cubic-bezier(0.5, 0, 0.9, 0.5) calc(var(--i) * 34ms); }
+  .back b { position: absolute; top: 44px; left: 34px; right: 24px; font-size: 62px; line-height: 60px; font-stretch: 125%; font-weight: 700; letter-spacing: -0.035em; }
+  .face { background: var(--raise); scale: 0 1; }
+  .face img, .face iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .face iframe { transform-origin: 0 0; clip-path: inset(0 1px round 52px); opacity: 0; pointer-events: none; transition: opacity 200ms; }
+  .face iframe[data-on] { opacity: 1; }
+  .face:has(iframe[data-on]) picture { visibility: hidden; transition: visibility 0s 300ms; }
+  .board[data-up] .back { scale: 0 1; }
+  .board[data-up] .face { scale: 1; transition: scale 230ms var(--ease-out) calc(var(--i) * 34ms + 165ms); }
+
+  .parts, .flows { opacity: 0; transition: opacity 200ms; }
+  .stage:not([data-step="0"]) :is(.parts, .flows) { opacity: 1; transition: opacity 400ms 900ms; }
+  .flows { position: absolute; overflow: visible; }
+  .flows path { fill: none; stroke-width: calc(1.75 * var(--u)); stroke-linecap: round; }
+  .part { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+  .part span { position: absolute; bottom: calc(10 * var(--u)); left: 0; display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 15px; line-height: 20px; font-weight: 700; font-stretch: 112%; letter-spacing: -0.012em; transform: scale(calc(1 / var(--z))); transform-origin: 0 100%; }
+  .part svg { --fan-paper: var(--desk); }
+  .part[data-short] span { font-size: 0; gap: 0; }
+
+  .deal { position: absolute; left: 0; right: 0; bottom: 0; height: var(--hand-height, 50%); cursor: pointer; }
+  .deal:focus-visible { outline-offset: -6px; }
+  .stage:not([data-step="0"]) .deal { display: none; }
+  .name { position: absolute; left: 0; top: 0; padding: 4px 9px; border-radius: 7px; background: var(--ink); color: var(--sheet); font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 120ms; }
+  .name[data-on] { opacity: 1; }
+  .stage:not([data-step="0"]) .name { opacity: 0; }
+
+  /* Up close, one screen has the room to itself */
+  .stage[data-close] :is(.board:not([data-screen="/"]), .part:not([data-part="today"]), .flows) { opacity: 0; transition: opacity 300ms 180ms; pointer-events: none; }
+  .stage[data-moves]:not([data-close]) .board { transition: transform 640ms var(--ease-deal) calc(var(--i) * 42ms), opacity 400ms 200ms; }
+  .stage[data-close] .board[data-screen="/"] { z-index: 110; }
+
+  /* The words */
+  .step { position: absolute; pointer-events: none; opacity: 0; translate: 0 18px; transition: opacity 180ms, translate 180ms; }
+  .step > * { pointer-events: none; }
+  .stage[data-step="0"] .step[data-step="0"], .stage[data-step="1"] .step[data-step="1"], .stage[data-step="2"] .step[data-step="2"] { opacity: 1; translate: none; transition: opacity 420ms 260ms, translate 520ms var(--ease-out) 260ms; }
+  .stage[data-step="0"] .step[data-step="0"] :is(a, p), .stage[data-step="2"] .step[data-step="2"] a { pointer-events: auto; }
+  .hero { left: var(--left); right: var(--left); top: calc(var(--bar) + clamp(20px, 5svh, 56px)); display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 24px clamp(32px, 5vw, 96px); align-items: end; }
+  h1 { font-size: clamp(42px, min(7.4vw, 13svh), 124px); line-height: 0.94; }
+  .aside { max-width: 440px; justify-self: end; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .status { margin-top: 14px; color: var(--ink-2); font-size: 14px; }
+  .note { left: var(--left); width: var(--words); top: 50%; translate: 0 calc(-50% + 18px); }
+  .stage[data-step="1"] .note[data-step="1"], .stage[data-step="2"] .note[data-step="2"] { translate: 0 -50%; }
+  .note h2 { font-size: clamp(32px, 3.5vw, 54px); }
+  .note .lede { margin-top: 20px; }
+  .note .lede + .lede { margin-top: 12px; }
+
+  @media (max-width: 999px) {
+    .hero { grid-template-columns: 1fr; gap: 18px; }
+    .aside { justify-self: start; max-width: 560px; }
+    .note { top: calc(var(--bar) + 16px); width: auto; right: var(--left); translate: 0 18px; }
+    .stage[data-step="1"] .note[data-step="1"], .stage[data-step="2"] .note[data-step="2"] { translate: none; }
+    .note .lede { margin-top: 10px; max-width: 62ch; }
+    .stage[data-close] .part { opacity: 0; transition: opacity 120ms; }
+  }
+  @media (max-width: 699px) {
+    .tour { height: 420svh; } #canvas { top: 110svh; } #edit { top: 220svh; }
+    .hero { top: calc(var(--bar) + 14px); }
+    h1 { font-size: clamp(38px, 12.4vw, 60px); }
+    .note h2 { font-size: 31px; }
+    .note .lede, .aside .lede { font-size: 16px; line-height: 1.45; }
+    .note .lede + .lede { margin-top: 6px; }
+    .actions { margin-top: 16px; } .actions .button { flex: 1; padding: 0 12px; }
+    .status { margin-top: 10px; }
+  }
+</style>

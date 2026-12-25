@@ -1,0 +1,28 @@
+---
+const LIMITS: [string, string][] = [
+  ["It needs Expo Router", "File-based routes are how Splay finds every screen. Apps on plain React Navigation don’t open yet."],
+  ["The canvas is your app’s web version", "It’s close to iOS and not identical. Views that only exist on a phone show as labelled boxes."],
+  ["Some values can’t be edited in place", "If a style is worked out while the app runs, Splay shows where it comes from and leaves it to you."],
+  ["The simulator check needs a Mac", "And Xcode, and a build of your app that already runs there. Splay won’t make one for you."],
+  ["It’s for one person at one computer", "There’s no sharing, comments or team canvas."],
+  ["It’s early", "This is the first release, so things will change. So far it has only been used on a Mac."],
+]
+---
+<section class="limits" aria-labelledby="limits-title">
+  <div class="wrap">
+    <h2 id="limits-title">What it can’t do yet</h2>
+    <dl>{LIMITS.map(([title, text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
+  </div>
+</section>
+
+<style>
+  .limits { padding-block: clamp(88px, 14svh, 150px) clamp(88px, 14svh, 150px); }
+  .limits > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: 36px clamp(32px, 5vw, 96px); }
+  h2 { position: sticky; top: 88px; align-self: start; }
+  dl > div { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 6px clamp(24px, 3vw, 56px); padding-block: 26px; border-top: 1px solid var(--line-2); }
+  dl > div:first-child { border-top: 0; padding-top: 6px; }
+  dt { font-stretch: 112%; font-weight: 660; font-size: clamp(21px, 1.9vw, 30px); line-height: 1.16; letter-spacing: -0.022em; text-wrap: balance; }
+  dd { color: var(--ink-2); font-size: 16px; text-wrap: pretty; }
+  @media (max-width: 899px) { .limits > .wrap { grid-template-columns: 1fr; } h2 { position: static; } }
+  @media (max-width: 599px) { dl > div { grid-template-columns: 1fr; padding-block: 20px; } }
+</style>

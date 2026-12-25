@@ -1,0 +1,133 @@
+@font-face { font-family: "Mona Sans"; src: url("@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2") format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("@fontsource-variable/martian-mono/files/martian-mono-latin-standard-normal.woff2") format("woff2"); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+/* Holds the wide titles' shape until Mona Sans is there, so nothing moves when it arrives. */
+@font-face { font-family: "Mona Fallback"; src: local("Helvetica Neue"), local("Arial"); size-adjust: 112%; ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
+
+/* The studio's own values, from apps/studio/src/styles/theme.css. `bun run test` checks that they still agree. */
+:root {
+  color-scheme: light;
+  --desk: oklch(0.915 0.006 155);
+  --sheet: oklch(0.982 0.003 155);
+  --raise: oklch(1 0 0);
+  --well: oklch(0.945 0.005 155);
+  --well-2: oklch(0.915 0.007 155);
+  --line: oklch(0.888 0.007 155);
+  --line-2: oklch(0.81 0.01 155);
+  --ink: oklch(0.23 0.012 165);
+  --ink-2: oklch(0.44 0.014 165);
+  --ink-3: oklch(0.51 0.014 165);
+  --pick: oklch(0.53 0.235 263);
+  --pick-ink: oklch(0.47 0.22 263);
+  --pick-soft: oklch(0.945 0.028 263);
+  --good: oklch(0.5 0.12 155);
+  --bad: oklch(0.53 0.19 25);
+  --good-soft: oklch(0.945 0.045 155);
+  --bad-soft: oklch(0.95 0.03 25);
+  --fan--1: oklch(0.66 0.012 165);
+  --fan-0: oklch(0.7 0.155 40);
+  --fan-1: oklch(0.7 0.135 82);
+  --fan-2: oklch(0.7 0.15 138);
+  --fan-3: oklch(0.7 0.115 200);
+  --fan-4: oklch(0.7 0.14 308);
+  --fan-5: oklch(0.7 0.155 358);
+  --fan-ink--1: oklch(0.44 0.014 165);
+  --fan-ink-0: oklch(0.48 0.13 38);
+  --fan-ink-1: oklch(0.47 0.1 75);
+  --fan-ink-2: oklch(0.46 0.11 140);
+  --fan-ink-3: oklch(0.46 0.085 205);
+  --fan-ink-4: oklch(0.48 0.14 308);
+  --fan-ink-5: oklch(0.49 0.15 358);
+  --lift: 0 1px 1px oklch(0.2 0.02 160 / 0.05), 0 10px 28px -8px oklch(0.2 0.02 160 / 0.2);
+  --lift-sm: 0 1px 2px oklch(0.2 0.02 160 / 0.12);
+  --card: 0 1px 2px oklch(0.2 0.02 160 / 0.1), 0 18px 40px -18px oklch(0.2 0.02 160 / 0.28);
+  --back-ink: oklch(0.2 0.03 160);
+
+  --sans: "Mona Sans", "Mona Fallback", system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-deal: cubic-bezier(0.22, 0.9, 0.26, 1);
+  --edge: clamp(20px, 4vw, 64px);
+  --bar: 60px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: oklch(0.158 0.006 165);
+  --sheet: oklch(0.208 0.007 165);
+  --raise: oklch(0.25 0.008 165);
+  --well: oklch(0.262 0.008 165);
+  --well-2: oklch(0.31 0.009 165);
+  --line: oklch(0.29 0.008 165);
+  --line-2: oklch(0.4 0.01 165);
+  --ink: oklch(0.955 0.004 155);
+  --ink-2: oklch(0.79 0.008 155);
+  --ink-3: oklch(0.68 0.01 155);
+  --pick: oklch(0.62 0.2 262);
+  --pick-ink: oklch(0.77 0.13 262);
+  --pick-soft: oklch(0.31 0.075 264);
+  --good: oklch(0.79 0.14 155);
+  --bad: oklch(0.74 0.15 25);
+  --good-soft: oklch(0.29 0.045 155);
+  --bad-soft: oklch(0.3 0.055 25);
+  --fan--1: oklch(0.7 0.01 160);
+  --fan-0: oklch(0.74 0.145 40);
+  --fan-1: oklch(0.74 0.13 82);
+  --fan-2: oklch(0.74 0.145 138);
+  --fan-3: oklch(0.74 0.115 200);
+  --fan-4: oklch(0.74 0.13 308);
+  --fan-5: oklch(0.74 0.145 358);
+  --fan-ink--1: oklch(0.79 0.008 155);
+  --fan-ink-0: oklch(0.8 0.115 42);
+  --fan-ink-1: oklch(0.8 0.115 84);
+  --fan-ink-2: oklch(0.8 0.125 138);
+  --fan-ink-3: oklch(0.8 0.1 200);
+  --fan-ink-4: oklch(0.81 0.1 308);
+  --fan-ink-5: oklch(0.81 0.11 358);
+  --lift: 0 0 0 1px oklch(1 0 0 / 0.07), 0 14px 36px -8px oklch(0 0 0 / 0.65);
+  --lift-sm: 0 1px 2px oklch(0 0 0 / 0.4);
+  --card: 0 0 0 1px oklch(1 0 0 / 0.06), 0 22px 46px -18px oklch(0 0 0 / 0.7);
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+html { font-family: var(--sans); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-padding-top: calc(var(--bar) + 24px); scrollbar-color: var(--line-2) transparent; }
+body { margin: 0; background: var(--desk); color: var(--ink); font-size: 17px; line-height: 1.5; font-weight: 450; }
+h1, h2, h3, p, ul, ol, dl, dd, pre, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg, iframe { display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input { font: inherit; color: inherit; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--line-2); transition: text-decoration-color 120ms; }
+a:hover { text-decoration-color: currentColor; }
+::selection { background: color-mix(in oklch, var(--pick) 26%, transparent); }
+:focus-visible { outline: 2px solid var(--pick); outline-offset: 3px; border-radius: 4px; }
+
+/* Titles splay: the letters themselves are set wide. */
+h1, h2 { font-stretch: 125%; font-weight: 760; letter-spacing: -0.045em; line-height: 0.96; text-wrap: balance; }
+h2 { font-size: clamp(34px, 4.6vw, 72px); }
+h3 { font-stretch: 112%; font-weight: 680; font-size: 19px; line-height: 1.3; letter-spacing: -0.012em; }
+.lede { color: var(--ink-2); font-size: clamp(17px, 1.25vw, 20px); line-height: 1.5; text-wrap: pretty; }
+.wrap { width: 100%; padding-inline: var(--edge); max-width: 1680px; margin-inline: auto; }
+code, .code { font-family: var(--mono); font-stretch: 78%; font-weight: 400; font-size: 0.84em; letter-spacing: 0; }
+:is(p, dt, dd, li) > code { white-space: nowrap; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 100; top: 10px; left: 10px; padding: 10px 16px; border-radius: 9px; background: var(--ink); color: var(--sheet); translate: 0 -80px; text-decoration: none; }
+.skip:focus { translate: none; }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 11px; background: var(--ink); color: var(--sheet); font-weight: 620; font-size: 16px; line-height: 1; text-decoration: none; white-space: nowrap; transition: background-color 120ms, translate 120ms var(--ease-out); }
+.button:hover { background: color-mix(in oklch, var(--ink) 86%, var(--desk)); }
+.button:active { translate: 0 1px; }
+.button.quiet { background: color-mix(in oklch, var(--ink) 9%, transparent); color: var(--ink); }
+.button.quiet:hover { background: color-mix(in oklch, var(--ink) 15%, transparent); }
+
+/* The back of a card: rays from the point every sheet turns around, with one straight up the middle. */
+.rays { background-image: repeating-conic-gradient(from calc(var(--ray, 6deg) / -2) at var(--ray-x, 50%) var(--ray-y, 118%), oklch(1 0 0 / 0.17) 0deg var(--ray, 6deg), transparent var(--ray, 6deg) calc(2 * var(--ray, 6deg))); }
+
+/* Going to another page: the bar stays, the page behind it changes. */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: 240ms; }
+.bar { view-transition-name: bar; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+}

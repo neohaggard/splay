@@ -1,0 +1,14 @@
+{
+	"pid": 12058,
+	"port": 4692,
+	"url": "http://localhost:4692",
+	"urls": {
+		"local": [
+			"http://localhost:4692/"
+		],
+		"network": [],
+		"networkInterfaceNames": []
+	},
+	"background": true,
+	"startedAt": "2026-12-23T02:43:09.336Z"
+}

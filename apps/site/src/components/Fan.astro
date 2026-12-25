@@ -1,0 +1,12 @@
+---
+/** Splay's mark and material: sheets spread from one point. The same drawing as apps/studio/src/components/Fan.tsx. */
+interface Props { count: number; size?: number; open?: boolean; hue?: number; colours?: boolean; class?: string }
+const { count, size = 16, open = false, hue, colours = false, class: name } = Astro.props
+const n = Math.max(1, Math.min(count, 5)), step = n === 1 ? 0 : open ? 64 / (n - 1) : 7, middle = (n - 1) / 2
+---
+<svg width={size} height={size} viewBox="0 0 20 20" class={name} style="overflow: visible; flex-shrink: 0" aria-hidden="true">
+  {Array.from({ length: n }, (_, i) => {
+    const front = i === n - 1, fill = colours ? `var(--fan-${i % 6})` : front && hue !== undefined ? `var(--fan-${hue})` : "var(--fan-paper, var(--sheet))"
+    return <rect x="6" y="3.5" width="8" height="12" rx="1.8" fill={fill} stroke="currentColor" stroke-width={size < 24 ? 1.25 : 0.9} stroke-opacity={front ? 1 : 0.62} transform={`rotate(${(i - middle) * step} 10 18.5)`} />
+  })}
+</svg>

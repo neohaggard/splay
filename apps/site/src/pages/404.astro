@@ -1,0 +1,19 @@
+---
+import Fan from "../components/Fan.astro"
+import Page from "../layouts/Page.astro"
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "")
+---
+<Page title="That page isn’t here | Splay" description="There’s no page at this address.">
+  <main id="main" class="wrap">
+    <Fan count={1} size={92} />
+    <h1>That page isn’t here</h1>
+    <p><a href={`${base}/`}>Go to the first page</a> or <a href={`${base}/docs/`}>read the docs</a>.</p>
+  </main>
+</Page>
+
+<style>
+  main { display: grid; align-content: center; gap: 22px; min-height: 100svh; }
+  h1 { font-size: clamp(44px, 8vw, 124px); max-width: 9ch; }
+  p { font-size: 18px; }
+</style>

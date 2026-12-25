@@ -1,0 +1,221 @@
+/**
+ * Checks the built site the way a visitor meets it: in a real browser, from plain files. Build first, then `bun run test`.
+ */
+import assert from "node:assert/strict"
+import { existsSync, readFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import { after, before, describe, test } from "node:test"
+import { fileURLToPath } from "node:url"
+import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright"
+import { INSTALL, REPO, SAMPLE } from "../src/data/commands.ts"
+import { StaticServer } from "./serve.ts"
+
+const site = join(dirname(fileURLToPath(import.meta.url)), ".."), repo = join(site, "../.."), dist = join(site, "dist")
+const PAGES = ["/", "/docs/", "/404.html"]
+/** The folder the site was built for, when it isn't the top of its host. */
+const BASE = (process.env.SITE_BASE ?? "").replace(/\/$/, "")
+let server: StaticServer, browser: Browser
+
+before(async () => {
+  assert.ok(existsSync(join(dist, "index.html")), "Build the site first: bun run build")
+  server = await StaticServer.start(dist, 4643, BASE)
+  browser = await chromium.launch()
+})
+after(async () => { await browser.close(); await server.close() })
+
+/** Opens a page, and fails the test at the end if anything broke on the way. */
+async function visit(path: string, options: BrowserContextOptions, work: (page: Page) => Promise<void>): Promise<void> {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ...options }), problems: string[] = []
+  page.on("pageerror", (error) => problems.push(error.message))
+  page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()) })
+  page.on("requestfailed", (request) => problems.push(`${request.url()} ${request.failure()?.errorText}`))
+  page.on("request", (request) => { if (!request.url().startsWith(server.url) && !/^(data|blob|about):/.test(request.url())) problems.push(`Asked another site: ${request.url()}`) })
+  await page.goto(server.url + path, { waitUntil: "load" })
+  await work(page)
+  assert.deepEqual(problems, [])
+  await page.close()
+}
+
+/** Goes to the live screen and waits until the card is selected. */
+async function toLive(page: Page): Promise<void> {
+  await page.evaluate(() => document.getElementById("edit")!.scrollIntoView({ behavior: "instant" }))
+  await page.locator(".stage[data-live][data-step='2'] .band").first().waitFor({ timeout: 20_000 })
+  await page.locator(".panel .line").first().waitFor()
+  await page.waitForTimeout(1200)
+}
+
+describe("what the site says", () => {
+  test("its colours are the studio's", () => {
+    const read = (file: string, selector: string) => {
+      const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), found = new Map<string, string>()
+      for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (block[1]!.trim().split(/\s*,\s*/).some((one) => one.endsWith(selector))) for (const [, name, value] of block[2]!.matchAll(/(--[\w-]+):\s*([^;]+);/g)) found.set(name!, value!.replace(/\s+/g, " ").trim())
+      return found
+    }
+    const theme = readFileSync(join(repo, "apps/studio/src/styles/theme.css"), "utf8")
+    for (const [ours, theirs] of [[":root", /@theme[^{]*$|:root/], ['[data-theme="dark"]', /dark/]] as const) {
+      const colours = [...read(join(site, "src/styles/base.css"), ours)].filter(([name, value]) => /^--(desk|sheet|raise|well|line|ink|pick|good|bad|fan)/.test(name) && value.startsWith("oklch"))
+      assert.ok(colours.length > 25)
+      for (const [name, value] of colours) assert.ok(theme.replace(/\s+/g, " ").includes(value), `${name} (${ours}) is ${value} here and something else in the studio (${theirs})`)
+    }
+  })
+
+  test("the README gives the same commands", () => {
+    const readme = readFileSync(join(repo, "README.md"), "utf8")
+    for (const line of [INSTALL, SAMPLE]) assert.ok(readme.includes(`\n${line}\n`), line)
+  })
+
+  test("the engine still accepts the edit the page starts with", () => {
+    const source = JSON.parse(readFileSync(join(dist, "sample/source.json"), "utf8")) as Record<string, string>
+    for (const [file, text] of Object.entries(source)) assert.equal(text, readFileSync(join(repo, "examples/shoal", file), "utf8"), `${file} changed in the sample. Run: bun run sample`)
+  })
+})
+
+describe("every page", () => {
+  test("links go somewhere", async () => {
+    for (const path of PAGES) await visit(path, {}, async (page) => {
+      for (const href of await page.locator("a[href]").evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))) {
+        if (href === REPO) continue
+        assert.ok(href.startsWith(`${server.url}/`), href)
+        const url = new URL(href), path = url.pathname.slice(BASE.length), file = join(dist, path.endsWith("/") ? `${path}index.html` : path)
+        assert.ok(existsSync(file), href)
+        if (url.hash) assert.match(readFileSync(file, "utf8"), new RegExp(`id="${url.hash.slice(1)}"`), href)
+      }
+      // A picture has its own words, or is part of a drawing that has them
+      assert.equal(await page.locator("img:not([alt]), img[alt='']").evaluateAll((images) => images.filter((one) => !one.closest("[role=img][aria-label]")).length), 0)
+      assert.equal(await page.locator("h1").count(), 1)
+    })
+  })
+
+  test("nothing is wider than the window", async () => {
+    for (const path of PAGES) for (const width of [320, 390, 768, 1024, 1440, 1920, 2560]) await visit(path, { viewport: { width, height: 900 } }, async (page) => {
+      await page.waitForTimeout(300)
+      assert.ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= width, `${path} at ${width}`)
+      // The bar is fixed, so what sticks out of it doesn't widen the page. Long commands go on below, clear of the button
+      const out = await page.locator(".bar a, .bar button, .command span").evaluateAll((all) => all.filter((one) => one.getBoundingClientRect().right > innerWidth || one.scrollWidth > one.clientWidth + 1 && one.matches("span")).map((one) => one.textContent))
+      assert.deepEqual(out, [], `${path} at ${width}`)
+    })
+  })
+
+  test("the card and the icon are there", async () => {
+    for (const file of ["card.png", "favicon.svg"]) assert.ok(existsSync(join(dist, file)), file)
+  })
+})
+
+describe("the first screen", () => {
+  test("a card that is still face down has its part's colour", async () => {
+    await visit("/", {}, async (page) => {
+      const colours = await page.locator(".board .back").evaluateAll((backs) => new Set(backs.map((back) => getComputedStyle(back).backgroundColor)).size)
+      // Six parts with a colour of their own, and the leftover screens in neutral ink
+      assert.equal(colours, 7)
+    })
+  })
+})
+
+describe("the live screen", () => {
+  test("the corner handle never lies on the card's words", async () => {
+    await visit("/", {}, async (page) => {
+      await toLive(page)
+      const knob = await page.locator(".knob").boundingBox(), words = await page.frameLocator('iframe[title="Shoal, Today, running"]').getByText(/^Tomorrow/).first().boundingBox()
+      assert.ok(knob!.x + knob!.width <= words!.x + 1 || knob!.y + knob!.height <= words!.y + 1, JSON.stringify({ knob, words }))
+    })
+  })
+
+  test("dragging changes the source, the diff follows, and undo puts it back", async () => {
+    await visit("/", {}, async (page) => {
+      await toLive(page)
+      const band = await page.locator(".band").last().boundingBox(), line = page.locator(".panel pre")
+      assert.match(await line.innerText(), /padding: space\.lg/)
+      await page.mouse.move(band!.x + band!.width / 2, band!.y + band!.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(band!.x + band!.width / 2 + 8, band!.y + band!.height / 2 + 8, { steps: 6 })
+      await page.mouse.up()
+      await page.waitForTimeout(700)
+      const written = await line.innerText()
+      assert.doesNotMatch(written, /padding: space\.lg,/)
+      assert.match(await page.locator("[data-diff]").innerText(), /by you/)
+      while (await page.locator(".undo").isEnabled()) { await page.locator(".undo").click(); await page.waitForTimeout(400) }
+      assert.match(await line.innerText(), /padding: space\.lg/)
+      assert.doesNotMatch(await page.locator("[data-diff]").innerText(), /by you/)
+    })
+  })
+
+  test("words change where they are written, and a refusal says why", async () => {
+    await visit("/", {}, async (page) => {
+      await toLive(page)
+      const screen = (await page.locator(".face iframe").boundingBox())!, scale = screen.width / 440, diff = page.locator("[data-diff]")
+      const say = async (y: number, words: string) => {
+        await page.mouse.click(screen.x + 120 * scale, screen.y + y * scale)
+        await page.waitForTimeout(500)
+        const field = page.locator(".panel .row.text input")
+        await field.fill(words)
+        await field.press("Enter")
+        await page.waitForTimeout(500)
+      }
+      // The card's title is in the list of meets, not in the card
+      await say(745, "Around the Bay")
+      assert.match(await diff.innerText(), /src\/data\/meets\.ts[\s\S]*Around the Bay/)
+      await page.locator(".undo").click()
+      await page.waitForTimeout(400)
+      assert.doesNotMatch(await diff.innerText(), /by you/)
+      // Part of this one is worked out while the app runs
+      await say(654, "High tide")
+      assert.match(await page.locator(".panel footer").innerText(), /has to stay/)
+      assert.doesNotMatch(await diff.innerText(), /by you/)
+    })
+  })
+
+  test("it works with the keyboard alone", async () => {
+    await visit("/", {}, async (page) => {
+      await toLive(page)
+      const slider = page.locator(".panel [role=slider]").first()
+      await slider.focus()
+      const before = await slider.getAttribute("aria-valuenow")
+      await page.keyboard.press("ArrowRight")
+      await page.waitForTimeout(500)
+      assert.notEqual(await page.locator(".panel [role=slider]").first().getAttribute("aria-valuenow"), before)
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("role")), "slider")
+    })
+  })
+
+  test("it works by touch on a phone", async () => {
+    await visit("/", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }, async (page) => {
+      await toLive(page)
+      assert.match(await page.locator(".panel pre").innerText(), /padding: space\.lg/)
+      const track = await page.locator(".panel .track").first().boundingBox()
+      await page.touchscreen.tap(track!.x + track!.width - 4, track!.y + track!.height / 2)
+      await page.waitForTimeout(700)
+      assert.doesNotMatch(await page.locator(".panel pre").innerText(), /padding: space\.lg,/)
+    })
+  })
+
+  test("it starts from the browser's cache too, every time", async () => {
+    await visit("/", {}, async (page) => {
+      for (let i = 0; i < 6; i++) { await page.goto(`${server.url}/?visit=${i}#edit`); await page.locator(".stage[data-live]").waitFor({ timeout: 20_000 }) }
+    })
+  })
+
+  test("with less motion, the hand is open and the steps still work", async () => {
+    await visit("/", { reducedMotion: "reduce" }, async (page) => {
+      assert.equal(await page.locator(".board[data-up]").count() > 0, true)
+      await toLive(page)
+    })
+  })
+
+  test("with data saving on, the app loads only when it is reached", async () => {
+    const page = await browser.newPage()
+    await page.addInitScript(() => Object.defineProperty(navigator, "connection", { value: { saveData: true, effectiveType: "4g" } }))
+    const asked: string[] = []
+    page.on("request", (request) => asked.push(request.url()))
+    await page.goto(server.url)
+    await page.waitForTimeout(3500)
+    assert.deepEqual(asked.filter((url) => /app\.js|source\.json|@2x/.test(url)), [])
+    await page.close()
+  })
+
+  test("without scripts, the words and pictures are still there", async () => {
+    await visit("/", { javaScriptEnabled: false }, async (page) => {
+      for (const heading of ["See your whole Expo app at once", "Drag the card. Read the line.", "Try it on your app"]) assert.ok(await page.getByRole("heading", { name: heading }).isVisible(), heading)
+      assert.equal(await page.locator(".board img").evaluateAll((all) => all.filter((one) => one.getBoundingClientRect().width > 80 && one.checkVisibility({ visibilityProperty: true })).length), 16)
+    })
+  })
+})

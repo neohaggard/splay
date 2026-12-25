@@ -1,0 +1,112 @@
+---
+import Command from "../components/Command.astro"
+import { INSTALL, REPO, SAMPLE } from "../data/commands"
+import Page from "../layouts/Page.astro"
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "")
+const TOPICS = [["start", "Getting started"], ["your-project", "Your project stays yours"], ["editing", "Editing"], ["agents", "With a coding agent"], ["simulator", "The simulator"], ["limits", "What it can’t do yet"]]
+const KEYS: [string, string][] = [["Select", "Click"], ["Go deeper", "Double-click"], ["Straight to the smallest part", "⌘ Click"], ["Go inside, or type", "↵"], ["Go out", "⇧ ↵"], ["Nudge size or space", "↑ ↓ ← →"], ["Find anything", "⌘ K"], ["See every screen", "⇧ 1"], ["Zoom to the selection", "⇧ 2"], ["Open in your editor", "⌘ O"], ["Every shortcut", "?"]]
+---
+<Page title="Splay docs" description="How to install Splay, what it does to your project, how editing works, using it with a coding agent, the simulator, and what it can’t do yet.">
+  <div class="wrap docs">
+    <nav aria-label="On this page"><ul>{TOPICS.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}</ul></nav>
+    <main id="main">
+      <h1>Docs</h1>
+
+      <section id="start">
+        <h2>Getting started</h2>
+        <p>You need Node 22.23.4 or newer. This installs the <code>splay</code> command. Run it again to get a newer version.</p>
+        <div class="paper"><Command lines={[INSTALL]} /></div>
+        <p>Then open the sample app. The first time, this also installs the sample’s own packages.</p>
+        <div class="paper"><Command lines={[SAMPLE]} /></div>
+        <p>To open your own app, give its folder, or run <code>splay</code> inside it. It needs Expo and Expo Router, with its packages already installed.</p>
+        <div class="paper"><Command lines={["splay path/to/my-app"]} /></div>
+        <p>Splay prints an address and opens it in your browser. The screens appear once your app has built. Press Ctrl+C to stop.</p>
+        <dl class="table">
+          <div><dt><code>--port 4600</code></dt><dd>Uses that port. Otherwise it’s 4500, or the next free one.</dd></div>
+          <div><dt><code>--no-open</code></dt><dd>Prints the address without opening the browser.</dd></div>
+        </dl>
+        <p>To build Splay yourself, or to help, start with <a href={REPO}>the source on GitHub</a>.</p>
+      </section>
+
+      <section id="your-project">
+        <h2>Your project stays yours</h2>
+        <p>Opening an app adds nothing to it: no package, no setting, no file. Splay starts your project’s own Expo with a Metro config kept outside your folder. That config loads yours, then adds what the canvas needs, such as which line each element comes from.</p>
+        <p>Splay keeps its own files in <code>~/.splay</code>. Expo and Metro keep their usual caches, as they do when you run them yourself. If your app has no web renderer (<code>react-native-web</code>), Splay downloads one from npm into its own folder the first time.</p>
+        <p>Your source changes only when you change something. Splay replaces just the characters that differ and leaves your formatting and comments alone. It won’t touch <code>.env</code> files, <code>node_modules</code> or anything outside your project.</p>
+        <p>The studio runs on your computer, at an address that only your computer can reach and that carries a private key. Close Splay and nothing of it is left running.</p>
+      </section>
+
+      <section id="editing">
+        <h2>Editing</h2>
+        <p>Click anything on a screen to select it. Double-click words to type over them. Drag an edge to change space, a corner to round it, or the thing itself to move it among its neighbours. The panel on the right has everything else, and the code behind it.</p>
+        <picture><source data-dark media="(prefers-color-scheme: dark)" srcset={`${base}/typing-dark.webp`} /><img src={`${base}/typing-light.webp`} width="2160" height="1350" loading="lazy" alt="The Splay studio. Someone is typing over the title on the Today screen, with its words, type and spacing on the right, and its source below them." /></picture>
+        <p>Values snap to your theme, so you get <code>space.xl</code> and not 24. Hold ⌘ while you drag to choose any number. Splay writes the way the file already does, with StyleSheet, NativeWind or Uniwind.</p>
+        <p>When a style is shared, Splay says how many elements use it, and you choose between all of them and just this one. When words or a style come from somewhere else, such as a button’s title set on one screen, Splay says where and changes them there. When a value is worked out while the app runs, it shows you how and doesn’t guess.</p>
+        <p>Every edit is one step in Changes. Undo puts back exactly what was there. If you’ve edited the same place in your own editor since, Splay stops and tells you.</p>
+        <dl class="table keys">{KEYS.map(([what, key]) => <div><dt>{what}</dt><dd><kbd>{key}</kbd></dd></div>)}</dl>
+      </section>
+
+      <section id="agents">
+        <h2>With a coding agent</h2>
+        <p>Splay has no AI in it. Use the agent you already have, in your project’s folder. There’s nothing to connect: it edits your files, and Splay watches them.</p>
+        <p>Keep Splay open while it works. When a file is saved, the screens that use it change on the canvas. Then fix what isn’t quite right by hand, where you see it.</p>
+        <p>The file and line behind whatever you’ve selected are at the bottom of the panel on the right, so you can tell your agent exactly what you mean. Undo in Splay only takes back your own edits. If your agent has since changed the same lines, Splay says so and leaves them.</p>
+      </section>
+
+      <section id="simulator">
+        <h2>The simulator</h2>
+        <p>The canvas shows your app as a web page. To check a screen against real iOS, select it and choose <b>Compare with the simulator</b>. You see the two side by side, or only where they differ. This needs a Mac with Xcode, and one of these:</p>
+        <ul>
+          <li>a development build of your app, made with <code>npx expo run:ios</code></li>
+          <li>Expo Go for your SDK version, which <code>npx expo start --ios</code> downloads</li>
+        </ul>
+        <p>Splay never builds or downloads either one. It leaves simulators you’re already using alone, and shuts down its own after ten minutes without use.</p>
+      </section>
+
+      <section id="limits">
+        <h2>What it can’t do yet</h2>
+        <ul>
+          <li>Open apps without Expo Router.</li>
+          <li>Match iOS exactly on the canvas. Views that only exist on a phone show as labelled boxes.</li>
+          <li>Change values that are worked out while the app runs. It shows you where they come from.</li>
+          <li>Draw something that isn’t in your code. Every change is a change to your source.</li>
+          <li>Share a canvas with someone else.</li>
+          <li>Promise to work on Windows or Linux. So far it has only been run on a Mac.</li>
+          <li>Promise every future Expo version. Splay relies on a setting that Expo keeps for its own use.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</Page>
+
+<style>
+  .docs { display: grid; grid-template-columns: 220px minmax(0, 720px); gap: 0 clamp(40px, 8vw, 150px); padding-top: calc(var(--bar) + clamp(36px, 8svh, 84px)); padding-bottom: 140px; }
+  nav { position: sticky; top: calc(var(--bar) + 36px); align-self: start; }
+  nav a { display: block; padding: 7px 0; color: var(--ink-2); font-size: 15px; line-height: 22px; text-decoration: none; }
+  nav a:hover { color: var(--ink); text-decoration: underline; }
+  .docs { animation: open 420ms var(--ease-out); }
+  @keyframes open { from { opacity: 0; translate: 0 14px; } }
+  h1 { font-size: clamp(56px, 8vw, 124px); margin-left: -0.04em; }
+  section { padding-top: clamp(56px, 9svh, 84px); scroll-margin-top: 20px; }
+  h2 { font-size: clamp(28px, 2.9vw, 40px); line-height: 1.02; letter-spacing: -0.035em; }
+  section > :global(* + *) { margin-top: 16px; }
+  section > h2 + p { margin-top: 18px; }
+  p, li, dd { text-wrap: pretty; }
+  .paper { overflow: hidden; border-radius: 11px; background: var(--sheet); }
+  .paper :global(pre) { padding: 17px 92px 17px 20px; } .paper :global(code) { font-size: 14px; line-height: 26px; } .paper :global(button) { top: 12px; right: 12px; }
+  img { width: 100%; height: auto; border-radius: 11px; box-shadow: var(--card); }
+  picture { display: block; margin-block: 26px; }
+  section > ul { display: grid; gap: 9px; }
+  section > ul li { position: relative; padding-left: 22px; }
+  section > ul li::before { content: ""; position: absolute; left: 0; top: 0.42em; width: 8px; height: 12px; border: 1.5px solid var(--ink-3); border-radius: 2.5px; }
+  .table > div { display: grid; grid-template-columns: 200px 1fr; gap: 2px 24px; padding-block: 11px; border-top: 1px solid var(--line-2); font-size: 16px; line-height: 24px; }
+  .table > div:last-child { border-bottom: 1px solid var(--line-2); }
+  .table dd { color: var(--ink-2); }
+  .keys { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; margin-top: 26px; }
+  .keys > div { grid-template-columns: 1fr auto; }
+  .keys > div:nth-last-child(2) { border-bottom: 1px solid var(--line-2); }
+  kbd { font: inherit; font-weight: 560; color: var(--ink); }
+  @media (max-width: 899px) { .docs { grid-template-columns: minmax(0, 1fr); } nav { position: static; order: 1; } nav ul { columns: 2; column-gap: 24px; } nav a { padding: 11px 0; } main { display: contents; } h1 { order: 0; margin-bottom: 20px; } section { order: 2; } }
+  @media (max-width: 599px) { .paper :global(.command) { display: grid; } .paper :global(pre) { padding: 16px 18px 4px; } .paper :global(button) { position: relative; top: 0; right: 0; justify-self: end; margin: 0 10px 10px; } .table > div { grid-template-columns: 1fr; } .keys { grid-template-columns: 1fr; } .keys > div { grid-template-columns: 1fr auto; } .keys > div:nth-last-child(2) { border-bottom: 0; } }
+</style>

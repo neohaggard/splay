@@ -1,0 +1,321 @@
+{
+  "name": "Shoal",
+  "expoVersion": "58.1.4",
+  "sections": [
+    {
+      "id": "today",
+      "name": "Today",
+      "hue": 0
+    },
+    {
+      "id": "spots",
+      "name": "Spots",
+      "hue": 1
+    },
+    {
+      "id": "crew",
+      "name": "Crew",
+      "hue": 2
+    },
+    {
+      "id": "seasons",
+      "name": "Seasons",
+      "hue": 3
+    },
+    {
+      "id": "welcome",
+      "name": "Welcome",
+      "hue": 4
+    },
+    {
+      "id": "log",
+      "name": "Log",
+      "hue": 5
+    },
+    {
+      "id": "more",
+      "name": "More",
+      "hue": -1
+    }
+  ],
+  "screens": [
+    {
+      "id": "/",
+      "title": "Today",
+      "file": "src/app/(tabs)/(today)/index.tsx",
+      "section": "today",
+      "presentation": "tab",
+      "params": [],
+      "path": "/"
+    },
+    {
+      "id": "/tides",
+      "title": "Tides",
+      "file": "src/app/(tabs)/(today)/tides.tsx",
+      "section": "today",
+      "presentation": "stack",
+      "params": [],
+      "path": "/tides"
+    },
+    {
+      "id": "/settings",
+      "title": "Settings",
+      "file": "src/app/settings.tsx",
+      "section": "today",
+      "presentation": "stack",
+      "params": [],
+      "path": "/settings"
+    },
+    {
+      "id": "/spots",
+      "title": "Spots",
+      "file": "src/app/(tabs)/spots.tsx",
+      "section": "spots",
+      "presentation": "tab",
+      "params": [],
+      "path": "/spots"
+    },
+    {
+      "id": "/spots/[id]",
+      "title": "Spot",
+      "file": "src/app/spots/[id].tsx",
+      "section": "spots",
+      "presentation": "stack",
+      "params": [
+        {
+          "name": "id",
+          "example": "pilot-beach",
+          "guessed": false
+        }
+      ],
+      "path": "/spots/pilot-beach"
+    },
+    {
+      "id": "/crew",
+      "title": "Crew",
+      "file": "src/app/(tabs)/crew.tsx",
+      "section": "crew",
+      "presentation": "tab",
+      "params": [],
+      "path": "/crew"
+    },
+    {
+      "id": "/crew/[id]",
+      "title": "Member",
+      "file": "src/app/crew/[id].tsx",
+      "section": "crew",
+      "presentation": "stack",
+      "params": [
+        {
+          "name": "id",
+          "example": "marg",
+          "guessed": false
+        }
+      ],
+      "path": "/crew/marg"
+    },
+    {
+      "id": "/seasons",
+      "title": "Seasons",
+      "file": "src/app/(tabs)/seasons.tsx",
+      "section": "seasons",
+      "presentation": "tab",
+      "params": [],
+      "path": "/seasons"
+    },
+    {
+      "id": "/welcome",
+      "title": "Welcome",
+      "file": "src/app/welcome.tsx",
+      "section": "welcome",
+      "presentation": "stack",
+      "params": [],
+      "path": "/welcome"
+    },
+    {
+      "id": "/log",
+      "title": "Log",
+      "file": "src/app/log/index.tsx",
+      "section": "log",
+      "presentation": "modal",
+      "params": [],
+      "path": "/log"
+    },
+    {
+      "id": "/log/distance",
+      "title": "Distance",
+      "file": "src/app/log/distance.tsx",
+      "section": "log",
+      "presentation": "modal",
+      "params": [],
+      "path": "/log/distance"
+    },
+    {
+      "id": "/log/water",
+      "title": "Water",
+      "file": "src/app/log/water.tsx",
+      "section": "log",
+      "presentation": "modal",
+      "params": [],
+      "path": "/log/water"
+    },
+    {
+      "id": "/cap",
+      "title": "Cap",
+      "file": "src/app/cap.tsx",
+      "section": "more",
+      "presentation": "stack",
+      "params": [],
+      "path": "/cap"
+    },
+    {
+      "id": "/check-in",
+      "title": "Check in",
+      "file": "src/app/check-in.tsx",
+      "section": "more",
+      "presentation": "stack",
+      "params": [],
+      "path": "/check-in"
+    },
+    {
+      "id": "/meets/[id]",
+      "title": "Meet",
+      "file": "src/app/meets/[id].tsx",
+      "section": "more",
+      "presentation": "stack",
+      "params": [
+        {
+          "name": "id",
+          "example": "saturday",
+          "guessed": false
+        }
+      ],
+      "path": "/meets/saturday"
+    },
+    {
+      "id": "/swims/[id]",
+      "title": "Swim",
+      "file": "src/app/swims/[id].tsx",
+      "section": "more",
+      "presentation": "stack",
+      "params": [
+        {
+          "name": "id",
+          "example": "1",
+          "guessed": false
+        }
+      ],
+      "path": "/swims/1"
+    }
+  ],
+  "links": [
+    {
+      "from": "/",
+      "to": "/spots/[id]"
+    },
+    {
+      "from": "/",
+      "to": "/settings"
+    },
+    {
+      "from": "/",
+      "to": "/tides"
+    },
+    {
+      "from": "/",
+      "to": "/meets/[id]"
+    },
+    {
+      "from": "/spots",
+      "to": "/spots/[id]"
+    },
+    {
+      "from": "/spots/[id]",
+      "to": "/log/distance"
+    },
+    {
+      "from": "/spots/[id]",
+      "to": "/crew/[id]"
+    },
+    {
+      "from": "/crew",
+      "to": "/crew/[id]"
+    },
+    {
+      "from": "/crew",
+      "to": "/meets/[id]"
+    },
+    {
+      "from": "/crew/[id]",
+      "to": "/cap"
+    },
+    {
+      "from": "/crew/[id]",
+      "to": "/spots/[id]"
+    },
+    {
+      "from": "/seasons",
+      "to": "/swims/[id]"
+    },
+    {
+      "from": "/welcome",
+      "to": "/cap"
+    },
+    {
+      "from": "/welcome",
+      "to": "/"
+    },
+    {
+      "from": "/log",
+      "to": "/log/distance"
+    },
+    {
+      "from": "/log/distance",
+      "to": "/log/water"
+    },
+    {
+      "from": "/log/water",
+      "to": "/seasons"
+    },
+    {
+      "from": "/log/water",
+      "to": "/swims/[id]"
+    },
+    {
+      "from": "/cap",
+      "to": "/"
+    },
+    {
+      "from": "/meets/[id]",
+      "to": "/check-in"
+    },
+    {
+      "from": "/meets/[id]",
+      "to": "/spots/[id]"
+    },
+    {
+      "from": "/meets/[id]",
+      "to": "/crew/[id]"
+    },
+    {
+      "from": "/settings",
+      "to": "/crew/[id]"
+    },
+    {
+      "from": "/settings",
+      "to": "/cap"
+    },
+    {
+      "from": "/settings",
+      "to": "/spots/[id]"
+    },
+    {
+      "from": "/settings",
+      "to": "/welcome"
+    },
+    {
+      "from": "/swims/[id]",
+      "to": "/crew/[id]"
+    }
+  ]
+}
