@@ -8,7 +8,7 @@
   "exports": { ".": "./src/index.ts", "./client": "./src/client/index.ts" },
   "scripts": { "build": "node build.mjs", "test": "vitest run", "typecheck": "tsc --noEmit", "measure": "node test/measure.mts", "stress": "node test/stress.mts" },
   "dependencies": {
-    "@babel/parser": "^7.29.0",
+    "@babel/parser": "^8.1.9",
     "@splay/protocol": "workspace:*",
     "ws": "^8.23.4"
   },
