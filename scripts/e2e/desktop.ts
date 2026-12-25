@@ -83,6 +83,12 @@ class Desktop {
     await this.menu("File", "Open App…")
   }
 
+  /** Brings a window to the front. A Mac stops drawing one that is wholly behind another, and then it can't be used either. */
+  async front(page: Page): Promise<void> {
+    await (await this.running.browserWindow(page)).evaluate((window) => window.focus())
+    await expect.poll(() => page.evaluate(() => document.visibilityState)).toBe("visible")
+  }
+
   /** Closes a window the way its red button does. */
   async close(page: Page): Promise<void> { await (await this.running.browserWindow(page)).evaluate((window) => window.close()) }
 
@@ -212,6 +218,7 @@ step("starting it again shows the one that runs", async () => {
 })
 
 step("an edit made just before a window closes is kept, and its app ends without the other", async () => {
+  await desktop.front(second.page)
   await second.zoomTo("/")
   await second.press("/", "Get in before nine", "deep")
   await expect(second.settings.getByRole("textbox", { name: "Text size" })).toBeVisible()
