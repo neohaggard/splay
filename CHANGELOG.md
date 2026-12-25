@@ -6,6 +6,7 @@ What changed for people who use Splay. Versions follow [Semantic Versioning](htt
 
 - **Splay is an app too.** On a Mac with Apple silicon, download it and open it like any other, without a terminal or Node. Each window holds one app. The `splay` command stays as it was.
 - Two Splays running at once no longer lose each other's recent projects and example params.
+- Clicking something on a screen that was still loading no longer stops Splay with "Splay ran into a problem".
 - Splay starts on computers without IPv6.
 
 ## 0.1.0 (2026-12-25)

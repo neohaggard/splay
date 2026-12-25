@@ -114,3 +114,13 @@ test("a mistake of ours says so and offers a way on, instead of an empty page", 
   await page.getByRole("button", { name: "Load again" }).click()
   await expect(page.getByRole("button", { name: "Try the sample" })).toBeVisible()
 })
+
+test("something can be selected before its screen has said what is on it", async ({ studio, page }) => {
+  await page.addInitScript(() => { if (window === top) addEventListener("message", e => { if (e.data?.type === "tree") e.stopImmediatePropagation() }) })
+  await studio.open()
+  await studio.zoomTo("/")
+  await studio.click("/", 200, 330)
+  await expect(studio.heading).toHaveText("Hero")
+  await expect(page.locator("[data-handle=radius]")).toBeVisible()
+  await expect(studio.layer("Hero")).toHaveCount(0)
+})
