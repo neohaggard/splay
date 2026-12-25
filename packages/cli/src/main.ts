@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { FolderBrowser, Launches, Memory, ProjectCheck, SplayError, SplayServer } from "@splay/server"
 import { realParts } from "@splay/server/parts"
+import { App } from "./app.ts"
 import { Terminal } from "./terminal.ts"
 
 /** The folder this command was built into: `packages/cli/dist`. */
@@ -16,6 +17,7 @@ interface Asked { path?: string; sample: boolean; port?: number; open: boolean }
 /** The `splay` command: checks what was asked, starts the server or finds the running one, and opens the studio. */
 class Command {
   private readonly terminal = new Terminal()
+  private readonly app = App.ofThisProcess()
   private readonly memory = new Memory()
   private server?: SplayServer
   private stopping = false
@@ -52,8 +54,10 @@ class Command {
       onEvent: (event) => this.terminal.follow(event),
     })
     this.server = server
+    this.app?.listen((folder) => void server.open(folder).catch((error) => this.report(error)), () => void this.stop(0))
     const url = await server.start()
-    this.terminal.welcome(url)
+    if (this.app) this.app.tell({ url })
+    else this.terminal.welcome(url)
     if (asked.open) this.browse(url)
     if (asked.sample) await server.openSample()
     else if (root) await server.open(root)
@@ -62,10 +66,17 @@ class Command {
 
   /** Reports a problem and returns the exit code for it. */
   async fail(error: unknown): Promise<number> {
-    if (error instanceof SplayError || (error as { hint?: string }).hint) this.terminal.problem(error as SplayError)
-    else console.error(error)
+    this.report(error)
     await this.server?.close()
     return 1
+  }
+
+  /** Says what went wrong wherever someone will see it. */
+  private report(error: unknown): void {
+    const { message, hint } = error as SplayError
+    if (error instanceof SplayError || hint) this.terminal.problem({ message, hint })
+    else console.error(error)
+    this.app?.tell({ problem: { message, hint } })
   }
 
   private parse(args: string[]): Asked | number {
@@ -90,9 +101,9 @@ class Command {
     return { path: positionals[0], sample: values.sample ?? false, port, open: !values["no-open"] }
   }
 
-  /** The address of a running Splay that already shows this, if there is one and it answers. */
+  /** The address of a running Splay that already shows this, if there is one and it answers. The app wants its own for each window. */
   private async alreadyOpen(root: string | undefined, asked: Asked): Promise<string | undefined> {
-    if (asked.port !== undefined || asked.sample) return undefined
+    if (this.app || asked.port !== undefined || asked.sample) return undefined
     const launch = new Launches(this.memory).running().find((one) => one.root === root)
     if (!launch) return undefined
     const answers = await fetch(`http://127.0.0.1:${launch.port}/`, { signal: AbortSignal.timeout(1500) }).then((response) => response.ok, () => false)

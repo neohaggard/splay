@@ -333,6 +333,12 @@ export interface NativeDevice { udid: string; name: string; booted: boolean; rea
 /** Why the app's code doesn't compile. `file` is in the project, or a full path when it is somewhere else. */
 export interface BuildProblem { message: string; file?: string; line?: number }
 
+/** What the desktop app tells the `splay` it started, over their channel. Closing the channel ends that `splay`. */
+export interface ToCommand { open: string }
+
+/** What that `splay` says back: the address to show, token included, once, and any problem with what it was asked. */
+export type FromCommand = { url: string } | { problem: { message: string; hint?: string } }
+
 /** Sent over the `/events` WebSocket. */
 export type ServerEvent =
   | { type: "boot"; stage: "installing" | "reading" | "starting" | "bundling" | "ready" | "failed"; progress?: number; detail?: string; previewUrl?: string }
