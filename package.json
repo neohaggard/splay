@@ -22,8 +22,10 @@
     "typecheck": "tsc -p scripts --noEmit && node scripts/all.ts typecheck",
     "test": "node scripts/all.ts test",
     "test:e2e": "node --test scripts/e2e/journey.ts",
+    "test:desktop": "node --test scripts/e2e/desktop.ts",
     "check:public": "node apps/site/scripts/private.ts --all",
-    "pack:release": "node scripts/pack.ts"
+    "pack:release": "node scripts/pack.ts",
+    "package:desktop": "node apps/desktop/scripts/package.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
