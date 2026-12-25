@@ -12,5 +12,8 @@ updates:
     directory: /
     schedule: { interval: monthly }
     commit-message: { prefix: build }
+    # Major versions need reading first, so they're done by hand. Security fixes still come
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
     groups:
       minor: { update-types: [minor, patch] }
