@@ -58,6 +58,7 @@ jobs:
           - { name: bridge, run: bun run test bridge }
           - { name: server, run: bun run test server }
           - { name: command, run: bun run build studio cli && bun run test cli }
+          - { name: desktop, run: bun run test desktop }
           - { name: studio 1 of 2, run: cd apps/studio && bunx playwright test --shard 1/2 }
           - { name: studio 2 of 2, run: cd apps/studio && bunx playwright test --shard 2/2 }
           - { name: site, run: bun run build site && bun run test site }
@@ -99,5 +100,32 @@ jobs:
         with:
           name: failed journey
           path: .artifacts
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  desktop:
+    name: Desktop app on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          sample: "true"
+      - run: bun run build studio cli desktop
+      - run: bun run package:desktop
+      - run: bun run test:desktop
+      # Tested, so this is the one a release carries
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Splay.dmg
+          path: .artifacts/desktop/Splay.dmg
+          include-hidden-files: true
+          compression-level: 0
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed desktop
+          path: .artifacts/e2e
           include-hidden-files: true
           if-no-files-found: ignore
