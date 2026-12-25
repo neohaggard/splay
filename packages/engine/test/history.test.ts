@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import type { Change } from "@splay/protocol"
@@ -243,6 +243,24 @@ describe("changes outside Splay", () => {
     app.write("app/second.tsx", PAGE)
     await expect.poll(() => heard.length, { timeout: 2000 }).toBe(2)
     expect(heard[1]).toEqual({ files: ["app/second.tsx"], project: true })
+  })
+
+  it("hears about folders that are new, and ones that were replaced", async () => {
+    const app = await TestApp.create({ [F]: PAGE, "app/shop/index.tsx": PAGE }, { watch: true })
+    const heard = new Set<string>()
+    app.engine.onFiles(({ files }) => { for (const file of files) heard.add(file) })
+    const hears = async (file: string) => { await expect.poll(() => heard.has(file), { timeout: 3000 }).toBe(true); heard.clear() }
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    app.write("app/club/members/index.tsx", PAGE)
+    await hears("app/club/members/index.tsx")
+    app.write("app/club/members/index.tsx", PAGE.replace("One", "Uno"))
+    await hears("app/club/members/index.tsx")
+    // What switching branches does
+    rmSync(join(app.engine.root, "app/shop"), { recursive: true })
+    app.write("app/shop/index.tsx", PAGE.replace("One", "Due"))
+    await hears("app/shop/index.tsx")
+    app.write("app/shop/index.tsx", PAGE.replace("One", "Tre"))
+    await hears("app/shop/index.tsx")
   })
 })
 
