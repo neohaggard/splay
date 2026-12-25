@@ -19,8 +19,6 @@ class Desktop {
   constructor() {
     mkdirSync(app.getPath("logs"), { recursive: true })
     this.surroundings = { env: loginEnvironment(node), log: openSync(this.log, "w", 0o600) }
-    // It would fetch its dictionaries from Google, and Splay goes online for npm only
-    session.defaultSession.setSpellCheckerEnabled(false)
     session.defaultSession.setPermissionRequestHandler((_page, permission, answer) => answer(ALLOWED.has(permission)))
     setMenu({
       newWindow: () => this.open(),

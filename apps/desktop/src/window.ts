@@ -31,7 +31,7 @@ export class StudioWindow {
       name: `studio-${place}`, windowStatePersistence: true, title: "Splay",
       width: 1440, height: 900, minWidth: 720, minHeight: 480,
       backgroundColor: nativeTheme.shouldUseDarkColors ? DESK.dark : DESK.light,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })
     this.keepInside()
     this.closed = new Promise((done) => this.window.once("closed", () => done()))
@@ -80,7 +80,7 @@ export class StudioWindow {
   }
 
   /** Says that `splay` ended by itself, and asks whether to start another. */
-  private async again(problem?: Problem): Promise<boolean> {
+  private again(problem?: Problem): Promise<boolean> {
     const answer = dialog.showMessageBox(this.window, {
       type: "error", buttons: ["Open Again", "Close"], defaultId: 0, cancelId: 1,
       message: problem?.message ?? "Splay ran into a bug and has stopped.",
