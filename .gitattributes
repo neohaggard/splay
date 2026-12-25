@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.ttf binary
+
+# Made by apps/site/scripts from the sample app
+apps/site/public/sample/** linguist-generated
+bun.lock linguist-generated

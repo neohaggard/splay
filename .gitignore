@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.fixtures/
+.artifacts/
+.expo/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env*
+corpus.local.json

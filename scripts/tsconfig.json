@@ -1,0 +1,6 @@
+{
+  "extends": "../packages/engine/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["../packages/engine/node_modules/@types"], "lib": ["ES2023", "DOM", "DOM.Iterable"] },
+  "include": ["*.ts", "e2e/*.ts"],
+  "exclude": []
+}
