@@ -19,7 +19,7 @@
   "scripts": {
     "start": "node packages/cli/bin/splay.cjs",
     "build": "node scripts/all.ts build",
-    "typecheck": "node scripts/all.ts typecheck && tsc -p scripts --noEmit",
+    "typecheck": "tsc -p scripts --noEmit && node scripts/all.ts typecheck",
     "test": "node scripts/all.ts test",
     "test:e2e": "node --test scripts/e2e/journey.ts",
     "check:public": "node apps/site/scripts/private.ts --all",
