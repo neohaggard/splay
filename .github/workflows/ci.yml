@@ -58,7 +58,8 @@ jobs:
           - { name: bridge, run: bun run test bridge }
           - { name: server, run: bun run test server }
           - { name: command, run: bun run build studio cli && bun run test cli }
-          - { name: studio, run: bun run test studio }
+          - { name: studio 1 of 2, run: cd apps/studio && bunx playwright test --shard 1/2 }
+          - { name: studio 2 of 2, run: cd apps/studio && bunx playwright test --shard 2/2 }
           - { name: site, run: bun run build site && bun run test site }
           # The way it is published: under a folder of its host
           - { name: site under a folder, run: bun run build site && bun run test site, base: /splay }
