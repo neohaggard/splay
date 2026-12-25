@@ -38,8 +38,9 @@ from a tree reformat what you wrote, and nobody trusts a tool that makes noisy d
 and every user already has Node. Rust would make reading a project faster, but that already takes a tenth to
 two fifths of a second here, and starting Expo takes seconds.
 
-**A local web app, not Electron.** The canvas is made of web pages, so a browser is its natural home, updates are instant and
-there's nothing to sign or download. *Cost:* no dock icon. A thin desktop wrapper can come later without changing anything.
+**A local web app, with a desktop app around it.** The canvas is made of web pages, so a browser is its natural home. The `splay` command serves
+it, and the desktop app is a thin window around that same command, for people who would rather not start it from a terminal. It is built
+on Electron; [decisions/desktop.md](decisions/desktop.md) says why. *Cost:* two ways to install Splay, and one of them is large.
 
 **Our own canvas.** We need live pages with source-aware selection, not shapes. The popular canvas libraries either carry
 restrictive licences or are built around drawing. Pan and zoom is a small amount of code we can make feel exactly right.

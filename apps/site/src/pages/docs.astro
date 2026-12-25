@@ -1,6 +1,6 @@
 ---
 import Command from "../components/Command.astro"
-import { INSTALL, REPO, SAMPLE } from "../data/commands"
+import { DMG, INSTALL, REPO, SAMPLE } from "../data/commands"
 import Page from "../layouts/Page.astro"
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "")
@@ -15,7 +15,8 @@ const KEYS: [string, string][] = [["Select", "Click"], ["Go deeper", "Double-cli
 
       <section id="start">
         <h2>Getting started</h2>
-        <p>You need Node 22.23.4 or newer. This installs the <code>splay</code> command from GitHub, which npm 12 and newer only do with <code>--allow-remote=root</code>. Run it again to get a newer version.</p>
+        <p>On a Mac with Apple silicon and macOS 13 or newer, <a href={DMG}>download Splay</a> and drag it to Applications. The first time, macOS stops it because it isn’t signed by Apple. Go to System Settings, then Privacy &amp; Security, and press <b>Open Anyway</b>. Each window holds one app, and closing it ends everything Splay started for it.</p>
+        <p>Or use it from a terminal. You need Node 22.23.4 or newer. This installs the <code>splay</code> command from GitHub, which npm 12 and newer only do with <code>--allow-remote=root</code>. Run it again to get a newer version.</p>
         <div class="paper"><Command lines={[INSTALL]} /></div>
         <p>Then open the sample app. The first time, this also installs the sample’s own packages.</p>
         <div class="paper"><Command lines={[SAMPLE]} /></div>
