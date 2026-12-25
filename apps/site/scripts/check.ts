@@ -7,7 +7,7 @@ import { dirname, join } from "node:path"
 import { after, before, describe, test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { chromium, type Browser, type BrowserContextOptions, type Page } from "playwright"
-import { INSTALL, REPO, SAMPLE } from "../src/data/commands.ts"
+import { DMG, INSTALL, REPO, SAMPLE } from "../src/data/commands.ts"
 import { StaticServer } from "./serve.ts"
 
 const site = join(dirname(fileURLToPath(import.meta.url)), ".."), repo = join(site, "../.."), dist = join(site, "dist")
@@ -59,9 +59,10 @@ describe("what the site says", () => {
     }
   })
 
-  test("the README gives the same commands", () => {
+  test("the README gives the same commands and download", () => {
     const readme = readFileSync(join(repo, "README.md"), "utf8")
     for (const line of [INSTALL, SAMPLE]) assert.ok(readme.includes(`\n${line}\n`), line)
+    assert.ok(readme.includes(`(${DMG})`), DMG)
   })
 
   test("the engine still accepts the edit the page starts with", () => {
@@ -74,7 +75,7 @@ describe("every page", () => {
   test("links go somewhere", async () => {
     for (const path of PAGES) await visit(path, {}, async (page) => {
       for (const href of await page.locator("a[href]").evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href))) {
-        if (href === REPO) continue
+        if (href === REPO || href === DMG) continue
         assert.ok(href.startsWith(`${server.url}/`), href)
         const url = new URL(href), path = url.pathname.slice(BASE.length), file = join(dist, path.endsWith("/") ? `${path}index.html` : path)
         assert.ok(existsSync(file), href)
