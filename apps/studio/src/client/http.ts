@@ -31,7 +31,7 @@ export class HttpClient implements Client {
     try {
       response = await fetch(`/api/${method}`, { method: "POST", headers: { "content-type": "application/json", [TOKEN_HEADER]: this.token }, body: JSON.stringify(input), /* An edit still arrives when the page is closed right after it */ keepalive: method === "edit.apply" })
     } catch {
-      throw new ApiError("Splay isn't answering.", "Check the terminal you started it from.", 0)
+      throw new ApiError("Splay isn't answering.", "Start Splay again. Your code is safe.", 0)
     }
     if (response.status === 401) this.set("unauthorized")
     const body = await response.json().catch(() => null)

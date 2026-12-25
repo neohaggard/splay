@@ -19,7 +19,7 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 
 /**
  * Turns whatever was thrown into something to show. The engine and the preview throw their own errors with a `hint`;
- * those are meant for people too. The preview's raw output goes to the terminal. Anything else is a bug and says so.
+ * those are meant for people too. The preview's raw output goes to the terminal, or the app's log. Anything else is a bug and says so.
  */
 export function explain(error: unknown): SplayError {
   if (error instanceof SplayError) return error
@@ -27,5 +27,5 @@ export function explain(error: unknown): SplayError {
   if (detail) console.error(detail)
   if (name === "EngineError" || name === "PreviewError") return new SplayError(messageOf(error), hint ?? detail?.split("\n")[0]?.replace(/^\w*Error: /, "").slice(0, 300), code === "outside" ? 403 : code === "missing" ? 404 : 409, code)
   console.error(error)
-  return new SplayError(messageOf(error), "This is a bug in Splay. The terminal has the details.", 500)
+  return new SplayError(messageOf(error), "This is a bug in Splay. The terminal has the details, or Help → Show Log in the app.", 500)
 }
