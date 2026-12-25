@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag such as v0.2.0. CONTRIBUTING.md has the steps
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run build studio cli
+      # Stops when the tag, the version and the changelog don't agree
+      - run: bun run pack:release "$GITHUB_REF_NAME"
+      - name: Install it the way people do
+        run: |
+          npm install -g ./.artifacts/release/splay.tgz
+          test "v$(splay --version)" = "$GITHUB_REF_NAME"
+          splay --help
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: .artifacts/release/splay.tgz
+      - run: gh release create "$GITHUB_REF_NAME" .artifacts/release/splay.tgz --verify-tag --title "Splay $GITHUB_REF_NAME" --notes-file .artifacts/release/notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

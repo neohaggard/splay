@@ -1,0 +1,34 @@
+name: Something went wrong
+description: An edit, a screen or the canvas didn't do what it should
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you got instead.
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: The source, before and after
+      description: For an edit that went wrong, the few lines around it. Leave out anything private.
+      render: tsx
+  - type: input
+    id: splay
+    attributes: { label: Splay version, description: "`splay --version`" }
+    validations: { required: true }
+  - type: input
+    id: expo
+    attributes: { label: Expo SDK, placeholder: "58" }
+    validations: { required: true }
+  - type: input
+    id: computer
+    attributes: { label: Computer and browser, placeholder: "macOS 26, Chrome 150, Node 24" }
+    validations: { required: true }
+  - type: textarea
+    id: output
+    attributes:
+      label: What the terminal said
+      description: Remove the `#token=…` part of the address if it's there.
+      render: text

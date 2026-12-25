@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  commits:
+    name: Conventional commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # The title counts too, because a squash merge uses it
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          { echo "$TITLE"; git log --no-merges --format=%s "$BASE..$HEAD"; } > subjects.txt
+          if grep -vE '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9 ,/-]+\))?!?: .+' subjects.txt; then
+            echo "::error::The lines above aren't conventional commits. See CONTRIBUTING.md."
+            exit 1
+          fi
+
+  check:
+    name: Types, build and privacy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: bun run typecheck
+      - run: bun run build
+      - run: bun run check:public
+
+  test:
+    name: Test ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: engine, run: bun run test engine }
+          - { name: undo, run: bun run --cwd packages/engine corpus shoal }
+          - { name: bridge, run: bun run test bridge }
+          - { name: server, run: bun run test server }
+          - { name: command, run: bun run build studio cli && bun run test cli }
+          - { name: studio, run: bun run test studio }
+          - { name: site, run: bun run build site && bun run test site }
+          # The way it is published: under a folder of its host
+          - { name: site under a folder, run: bun run build site && bun run test site, base: /splay }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          sample: "true"
+          browser: "true"
+      - run: ${{ matrix.run }}
+        env:
+          SITE_BASE: ${{ matrix.base || '/' }}
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed ${{ matrix.name }}
+          path: |
+            .artifacts
+            apps/studio/test-results
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  journey:
+    name: End to end on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          sample: "true"
+          browser: "true"
+      - run: bun run build
+      - run: bun run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed journey
+          path: .artifacts
+          include-hidden-files: true
+          if-no-files-found: ignore

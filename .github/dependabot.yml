@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/setup"]
+    schedule: { interval: monthly }
+    commit-message: { prefix: ci }
+    groups:
+      actions: { patterns: ["*"] }
+
+  # The sample app is left out: its versions belong to its Expo SDK and move together
+  - package-ecosystem: bun
+    directory: /
+    schedule: { interval: monthly }
+    commit-message: { prefix: build }
+    groups:
+      minor: { update-types: [minor, patch] }
