@@ -3,7 +3,7 @@
 The `splay` command. It checks the project, starts the server and opens the studio in your browser.
 
 ```sh
-npm install -g https://github.com/neohaggard/splay/releases/latest/download/splay.tgz
+npm install -g --allow-remote=root https://github.com/neohaggard/splay/releases/latest/download/splay.tgz
 splay --sample
 ```
 

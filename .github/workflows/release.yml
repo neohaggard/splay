@@ -36,3 +36,12 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" .artifacts/release/splay.tgz --verify-tag --title "Splay $GITHUB_REF_NAME" --notes-file .artifacts/release/notes.md
         env:
           GH_TOKEN: ${{ github.token }}
+      # The line in the README, with the newest npm as well as the one that comes with Node
+      - name: Install it from the README's own line
+        run: |
+          line=$(grep -m1 '^npm install -g .*splay.tgz$' README.md)
+          for npm in "npm" "npx -y npm@latest"; do
+            npm uninstall -g splay
+            $npm ${line#npm }
+            test "v$(splay --version)" = "$GITHUB_REF_NAME"
+          done

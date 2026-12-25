@@ -22,7 +22,7 @@ Splay opens your real project and lays every screen on one canvas, running. Clic
 You need Node 22.23.4 or newer. This installs the `splay` command, then opens its sample app in your browser:
 
 ```sh
-npm install -g https://github.com/neohaggard/splay/releases/latest/download/splay.tgz
+npm install -g --allow-remote=root https://github.com/neohaggard/splay/releases/latest/download/splay.tgz
 splay --sample
 ```
 
@@ -33,7 +33,7 @@ cd path/to/my-app
 splay
 ```
 
-Run the install line again to update. Splay isn’t on npm: the package called `splay` there is someone else’s.
+`--allow-remote=root` lets npm 12 and newer install this one file from GitHub, which they otherwise refuse. Run the line again to update. Splay isn’t on npm: the package called `splay` there is someone else’s.
 
 Splay is tested in Chrome, and works in other Chromium browsers. Its screens have also been tried by hand in Safari’s engine. Firefox hasn’t been tried.
 
