@@ -1,0 +1,17 @@
+{
+  "name": "splay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "See your whole Expo app at once. Change it where you see it.",
+  "license": "Apache-2.0",
+  "homepage": "https://neohaggard.github.io/splay/",
+  "repository": { "type": "git", "url": "git+https://github.com/neohaggard/splay.git", "directory": "packages/cli" },
+  "bugs": "https://github.com/neohaggard/splay/issues",
+  "keywords": ["expo", "react-native", "visual-editor", "design-tools", "expo-router"],
+  "bin": { "splay": "./bin/splay.cjs" },
+  "engines": { "node": ">=22.23.4" },
+  "scripts": { "build": "node build.mjs", "test": "vitest run", "typecheck": "tsc --noEmit" },
+  "dependencies": { "@splay/protocol": "workspace:*", "@splay/server": "workspace:*" },
+  "devDependencies": { "esbuild": "^0.25.0", "typescript": "^5.9.0", "vitest": "^5.1.2", "@types/node": "^24.0.0" }
+}
