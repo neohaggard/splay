@@ -1,0 +1,17 @@
+# Site
+
+**The page runs Splay instead of describing it.** The first three screens are one canvas: the sample's screens as a hand, dealt into place, then one of them live. That screen is the sample's production bundle with Splay's own runtime in it, and the code beside it comes from Splay's real engine running in the browser on the sample's source. *Turned down:* a video (can't be touched), a drawn copy of the studio (could promise what the product doesn't do). *Cost:* just under 1 MB, fetched after the page is idle and not at all with data saving on. There is no Metro in the page, so a new value is shown the way the studio shows it mid-drag, before the rebuild.
+
+**Scrolling picks a step; it doesn't drive the movement.** Each step plays at the studio's own speed, so it looks like the product and never stops halfway. *Turned down:* scrubbing the animation with the scroll wheel.
+
+**Astro, with plain TypeScript for the live part.** The page is nearly all words and pictures, so it should be HTML before any script runs. The result is a folder of files any host can serve. *Turned down:* Next.js (a runtime for a page that needs none), the studio's own Vite and React setup (would send React to read a paragraph). *Cost:* one more tool in the repo.
+
+**The studio's identity, set larger.** Same type, colours, fan and card backs; `bun run test` fails if the colours drift from the studio's. The site adds only display sizes and one full card back as the ground of the last section. The canvas is arranged by the studio's own layout code, imported, so it can't fall behind. *Turned down:* a separate marketing look. *Cost:* a change to `apps/studio/src/canvas/layout.ts` can break the site's build.
+
+**Pictures are taken by scripts from the real thing.** `bun run sample` photographs the app, `bun run studio` the studio in use, `bun run card` the page itself. When the product changes, run them again. *Cost:* they need the studio and CLI built, and a few minutes.
+
+**The page says what it can't do.** No users, quotes or numbers are shown, because there are none. Limits get a section of their own on the home page, since a developer finds them in ten minutes anyway.
+
+**The runtime's origin check is replaced for the site's copy only.** On your computer it answers only pages on your computer. Here it answers only the site it's part of. The build stops if that check moves in the source.
+
+**A build can't name the computer it was made on.** `scripts/private.ts` fails the build if a home folder or a temporary path appears in it. `bun run check:public` looks through every file that would be committed, and for the names of other projects on this computer too. *Turned down:* looking for project names in every build, because a folder called "notes" would stop a stranger's build.
