@@ -49,8 +49,9 @@ class Desktop {
     return this.shown(await this.app.firstWindow())
   }
 
-  /** The studio in a window, once it is there. */
+  /** The studio in a window, once it is there. As large as in `journey.ts`, however small the screen is. */
   async shown(page: Page): Promise<Studio> {
+    await page.setViewportSize({ width: 1440, height: 900 })
     await expect(page.getByRole("heading", { name: "See your whole app at once" })).toBeVisible({ timeout: 30_000 })
     return new Studio(page)
   }
@@ -108,7 +109,11 @@ class Desktop {
     this.app = undefined
   }
 
-  remove(): void { rmSync(this.base, { recursive: true, force: true, maxRetries: 5 }) }
+  /** Expo keeps a tool in its cache that not even its owner may change, or remove, until told otherwise. */
+  remove(): void {
+    execFileSync("chmod", ["-R", "u+w", this.base])
+    rmSync(this.base, { recursive: true, force: true, maxRetries: 5 })
+  }
 }
 
 let desktop: Desktop, mine: AppCopy, other: AppCopy, original: Record<string, string>, studio: Studio, second: Studio
