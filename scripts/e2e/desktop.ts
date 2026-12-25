@@ -40,8 +40,7 @@ class Desktop {
 
   /** Starts it and resolves to its first window. */
   async start(): Promise<Studio> {
-    // A Mac stops moving what is in a covered window, so a click would land where a screen was. Playwright starts its own browser this way too
-    this.app = await _electron.launch({ executablePath: program, args: ["--disable-backgrounding-occluded-windows"], env: this.env })
+    this.app = await _electron.launch({ executablePath: program, env: this.env })
     await this.app.evaluate(({ dialog, shell }) => {
       const asked = ((globalThis as unknown as { asked: Asked }).asked = { messages: [], links: [] } as Asked)
       dialog.showMessageBox = (async (_window: unknown, options: Asked["messages"][number]) => { asked.messages.push({ message: options.message, detail: options.detail }); return { response: 0, checkboxChecked: false } }) as unknown as typeof dialog.showMessageBox
