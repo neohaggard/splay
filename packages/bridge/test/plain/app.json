@@ -1,0 +1,1 @@
+{ "expo": { "name": "Plain", "slug": "plain", "scheme": "plain", "version": "1.0.0", "userInterfaceStyle": "automatic", "plugins": ["expo-router"] } }

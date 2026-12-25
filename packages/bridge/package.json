@@ -1,0 +1,24 @@
+{
+  "name": "@splay/bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts", "./client": "./src/client/index.ts" },
+  "scripts": { "build": "node build.mjs", "test": "vitest run", "typecheck": "tsc --noEmit", "measure": "node test/measure.mts", "stress": "node test/stress.mts" },
+  "dependencies": {
+    "@babel/parser": "^7.29.0",
+    "@splay/protocol": "workspace:*",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.0",
+    "esbuild": "^0.25.0",
+    "playwright": "1.66.1",
+    "react-native-web": "0.21.4",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

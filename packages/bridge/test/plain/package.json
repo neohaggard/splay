@@ -1,0 +1,7 @@
+{
+  "name": "plain",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "dependencies": { "expo": "*", "expo-router": "*", "expo-status-bar": "*", "react": "*", "react-native": "*", "react-native-safe-area-context": "*", "react-native-screens": "*", "pretend-native": "*" }
+}
