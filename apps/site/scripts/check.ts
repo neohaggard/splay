@@ -126,6 +126,62 @@ describe("the first screen", () => {
   })
 })
 
+describe("scrolling through the tour", () => {
+  /** Where three cards are, and how big a label is, in every frame until the page has been still for a while. */
+  const record = (page: Page, scroll: () => Promise<void>) => page.evaluate(() => {
+    const all: number[][] = ((window as unknown as { frames: number[][] }).frames = []), boards = document.querySelectorAll(".board"), label = document.querySelector(".part span")!
+    const look = () => {
+      all.push([performance.now(), scrollY, label.getBoundingClientRect().height, ...[0, 7, 15].flatMap((i) => { const box = boards[i]!.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2] })])
+      requestAnimationFrame(look)
+    }
+    look()
+  }).then(scroll).then(() => page.waitForTimeout(1400)).then(() => page.evaluate(() => (window as unknown as { frames: number[][] }).frames))
+  const wheel = async (page: Page, times: number, by: number) => { for (let i = 0; i < times; i++) { await page.mouse.wheel(0, by); await page.waitForTimeout(25) } }
+  const step = (page: Page) => page.locator(".stage").getAttribute("data-step")
+
+  test("the first turn of the wheel already moves the cards, and stopping there finishes the move", async () => {
+    await visit("/", {}, async (page) => {
+      await page.waitForTimeout(2500)
+      const frames = await record(page, async () => { await wheel(page, 2, 100) })
+      const moved = frames.find((frame) => Math.hypot(frame[3]! - frames[0]![3]!, frame[4]! - frames[0]![4]!) > 4)
+      assert.ok(moved && moved[1]! <= 200, `the first card moved at ${moved?.[1]} px`)
+      assert.equal(await step(page), "1")
+      assert.equal(await page.locator(".stage[data-moving]").count(), 0)
+      // Going on from there never takes back what already happened
+      const on = await record(page, async () => { await wheel(page, 1, 100) })
+      assert.ok(on.every((frame) => Math.abs(frame[3]! - on[0]![3]!) < 1), "the cards went back")
+    })
+  })
+
+  test("hurrying and turning round never makes anything jump", async () => {
+    await visit("/", {}, async (page) => {
+      await page.waitForTimeout(2500)
+      const frames = await record(page, async () => { await wheel(page, 9, 120); await wheel(page, 7, -120); await wheel(page, 14, 140); await wheel(page, 20, -160) })
+      for (let i = 1; i < frames.length; i++) {
+        const [was, is] = [frames[i - 1]!, frames[i]!], time = Math.max(16, is[0]! - was[0]!) / 1000
+        for (const at of [3, 5, 7]) assert.ok(Math.hypot(is[at]! - was[at]!, is[at + 1]! - was[at + 1]!) < 9000 * time + 160, `a card leapt, ${JSON.stringify([was, is])}`)
+        assert.ok(Math.abs(is[2]! / was[2]! - 1) < 0.1, `a label went from ${was[2]} to ${is[2]} high at once`)
+      }
+      assert.equal(await step(page), "0")
+      assert.ok(Math.hypot(frames.at(-1)![3]! - frames[0]![3]!, frames.at(-1)![4]! - frames[0]![4]!) < 1, "the hand came back somewhere else")
+    })
+  })
+
+  test("a swipe that starts on a slider scrolls, and leaves its value alone", async () => {
+    await visit("/", { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page) => {
+      await toLive(page)
+      const touch = await page.context().newCDPSession(page), slider = page.locator(".panel [role=slider]").first(), box = (await slider.boundingBox())!, value = await slider.getAttribute("aria-valuenow"), from = await page.evaluate(() => scrollY)
+      const at = (type: string, y?: number) => touch.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: y === undefined ? [] : [{ x: box.x + 20, y }] })
+      await at("touchStart", box.y + 20)
+      for (let i = 1; i <= 12; i++) { await at("touchMove", box.y + 20 - i * 18); await page.waitForTimeout(16) }
+      await at("touchEnd")
+      await page.waitForTimeout(600)
+      assert.ok((await page.evaluate(() => scrollY)) > from + 80)
+      assert.equal(await slider.getAttribute("aria-valuenow"), value)
+    })
+  })
+})
+
 describe("the live screen", () => {
   test("the corner handle never lies on the card's words", async () => {
     await visit("/", {}, async (page) => {

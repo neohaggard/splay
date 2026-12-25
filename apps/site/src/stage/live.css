@@ -1,7 +1,7 @@
 /* ── On the screen: the studio's own selection (apps/studio/src/canvas/canvas.css) ── */
 /* Drawn in the live screen's own points, then fitted to its card like the screen is. */
 .ink { position: absolute; z-index: 120; transform: scale(var(--fit, 1)); transform-origin: 0 0; --inner: calc(var(--z) * var(--fit, 1)); pointer-events: none; opacity: 0; transition: opacity 200ms; }
-.stage[data-live][data-step="2"] .ink { opacity: 1; transition: opacity 240ms 420ms; }
+.stage[data-live][data-step="2"] .ink { opacity: 1; transition: opacity 200ms; }
 
 .ink > * { --z: var(--inner); --u: calc(1px / var(--inner)); }
 .glass { position: absolute; inset: 0; display: none; cursor: default; }
@@ -19,8 +19,7 @@
 .readout small { margin-left: 5px; font-size: inherit; opacity: 0.82; }
 
 /* ── The code and its controls ── */
-.panel { position: absolute; z-index: 5; left: var(--panel-x); top: var(--panel-y); width: var(--panel-width); max-height: var(--panel-height); display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--sheet); box-shadow: var(--lift); font-size: 14px; line-height: 20px; opacity: 0; visibility: hidden; translate: 28px 0; transition: opacity 180ms, translate 180ms, visibility 0s 180ms; }
-.stage[data-step="2"] .panel { opacity: 1; visibility: visible; translate: none; transition: opacity 320ms 420ms, translate 560ms var(--ease-out) 420ms, visibility 0s 420ms; }
+.panel { position: absolute; z-index: 5; left: var(--panel-x); top: var(--panel-y); width: var(--panel-width); max-height: var(--panel-height); display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: var(--sheet); box-shadow: var(--lift); font-size: 14px; line-height: 20px; opacity: 0; visibility: hidden; }
 .panel > * { flex-shrink: 0; }
 .panel .wait { padding: 22px; color: var(--ink-2); }
 .panel header { display: flex; align-items: baseline; gap: 8px; padding: 14px 18px 0; font-size: 14px; }
@@ -35,7 +34,7 @@
 .panel .cut { height: 1px; margin: 9px 18px 9px 46px; background: var(--line); }
 .rows { display: grid; gap: 6px; padding: 14px 18px; border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 76px 1fr 62px; align-items: center; gap: 12px; min-height: 34px; }
-.track { position: relative; height: 34px; cursor: pointer; touch-action: none; }
+.track { position: relative; height: 34px; cursor: pointer; touch-action: pan-y; }
 .track::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line-2); }
 .track i { position: absolute; top: 50%; width: 1px; height: 8px; translate: -50% -50%; background: var(--line-2); transition: height 150ms; }
 .track:hover i { height: 13px; }
@@ -66,7 +65,7 @@
 .undo:disabled { color: var(--ink-3); cursor: default; background: none; }
 
 @media (max-width: 699px) {
-  .panel { translate: 0 28px; font-size: 13px; }
+  .panel { font-size: 13px; }
   .panel header { padding: 10px 14px 0; }
   .panel pre { margin-top: 4px; padding-bottom: 6px; font-size: 12px; line-height: 19px; }
   .panel .line i { width: 36px; padding-right: 12px; }

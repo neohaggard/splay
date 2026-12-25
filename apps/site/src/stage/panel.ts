@@ -95,9 +95,12 @@ export class Panel {
         const box = track.getBoundingClientRect()
         let current = -1
         const move = (next: PointerEvent) => { const i = Math.round(Math.min(1, Math.max(0, (next.clientX - box.left) / box.width)) * last); if (i !== current) { current = i; pick(i) } }
-        const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); this.root.querySelector<HTMLElement>(`[data-prop="${style.prop}"]`)?.focus({ preventScroll: true }) }
-        addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up)
-        move(event)
+        // A finger that lands here may only be scrolling the page past, so it counts once it slides along or lifts
+        let meant = event.pointerType !== "touch"
+        const slide = (next: PointerEvent) => { if ((meant ||= Math.abs(next.clientX - event.clientX) > 6)) move(next) }
+        const up = (end: PointerEvent) => { if (!meant && end.type === "pointerup") move(end); removeEventListener("pointermove", slide); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); if (end.type === "pointerup") this.root.querySelector<HTMLElement>(`[data-prop="${style.prop}"]`)?.focus({ preventScroll: true }) }
+        addEventListener("pointermove", slide); addEventListener("pointerup", up); addEventListener("pointercancel", up)
+        if (meant) move(event)
       },
     }, ...marks.map((mark, i) => h("i", { style: `left: ${(i / last) * 100}%`, "data-in": mark <= value })), h("b", { style: `width: ${place * 100}%` }), h("em", { style: `left: ${place * 100}%`, "data-free": !token && value > 0 }))
     return h("div", { class: "row" }, h("span", {}, name), track, h("output", {}, String(value), token && h("small", {}, shortToken(token.name))))

@@ -62,23 +62,21 @@ const picture = (screen: (typeof sample.screens)[number], scheme: "light" | "dar
 </script>
 
 <style is:global>
-  .tour { position: relative; height: 460svh; }
+  .tour { position: relative; height: 340svh; }
   .stage { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; --z: 1; --u: calc(1px / var(--z)); }
   .marks { position: absolute; inset: 0; pointer-events: none; }
   .marks i { position: absolute; width: 1px; height: 1px; top: 0; scroll-margin-top: 0; }
-  #canvas { top: 125svh; } #edit { top: 250svh; }
+  /* Where each move has ended; stage.ts works out the rest from these */
+  #canvas { top: 74svh; } #edit { top: 174svh; }
 
-  .view { position: absolute; inset: 0; transition: clip-path 760ms var(--ease-deal); }
-  .world { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; transform: translate(var(--vx, 0), var(--vy, 0)) scale(var(--z)); }
-  .stage[data-moves] .world { transition: transform 900ms cubic-bezier(0.5, 0, 0.12, 1); }
+  .view { position: absolute; inset: 0; }
+  .world { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
 
   /* A screen: face down until its picture is there, then it turns over, as in the studio. */
   .board { position: absolute; width: 402px; height: 874px; transform-origin: 50% 125%; left: var(--x); top: var(--y); z-index: calc(100 - var(--i)); }
   .stage:not([data-ready]) .board { visibility: hidden; }
-  .stage[data-moves] .board { transition: transform 640ms var(--ease-deal) calc(var(--i) * 42ms); }
-  .stage[data-opening] .board { transition: transform 1100ms var(--ease-deal); }
-  .stage[data-held] .board { transition: transform 260ms var(--ease-out); }
-  .board[data-hand] { transform: translate(var(--hx), var(--hy)) rotate(var(--ha)) translateY(var(--up, 0px)) scale(var(--hs)); }
+  /* Kept as pictures while they move, and drawn afresh at their real size when they stop */
+  .stage:is([data-moving], [data-step="0"]) .board { will-change: transform; }
   .back, .face { position: absolute; inset: 0; overflow: hidden; border-radius: 48px; box-shadow: var(--card); }
   .back { background-color: var(--hue); color: var(--back-ink); transition: scale 170ms cubic-bezier(0.5, 0, 0.9, 0.5) calc(var(--i) * 34ms); }
   .back b { position: absolute; top: 44px; left: 34px; right: 24px; font-size: 62px; line-height: 60px; font-stretch: 125%; font-weight: 700; letter-spacing: -0.035em; }
@@ -90,8 +88,7 @@ const picture = (screen: (typeof sample.screens)[number], scheme: "light" | "dar
   .board[data-up] .back { scale: 0 1; }
   .board[data-up] .face { scale: 1; transition: scale 230ms var(--ease-out) calc(var(--i) * 34ms + 165ms); }
 
-  .parts, .flows { opacity: 0; transition: opacity 200ms; }
-  .stage:not([data-step="0"]) :is(.parts, .flows) { opacity: 1; transition: opacity 400ms 900ms; }
+  .parts, .flows { opacity: 0; }
   .flows { position: absolute; overflow: visible; }
   .flows path { fill: none; stroke-width: calc(1.75 * var(--u)); stroke-linecap: round; }
   .part { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
@@ -107,22 +104,20 @@ const picture = (screen: (typeof sample.screens)[number], scheme: "light" | "dar
   .stage:not([data-step="0"]) .name { opacity: 0; }
 
   /* Up close, one screen has the room to itself */
-  .stage[data-close] :is(.board:not([data-screen="/"]), .part:not([data-part="today"]), .flows) { opacity: 0; transition: opacity 300ms 180ms; pointer-events: none; }
-  .stage[data-moves]:not([data-close]) .board { transition: transform 640ms var(--ease-deal) calc(var(--i) * 42ms), opacity 400ms 200ms; }
-  .stage[data-close] .board[data-screen="/"] { z-index: 110; }
+  .stage[data-step="2"] .board:not([data-screen="/"]) { pointer-events: none; }
+  .board[data-screen="/"] { z-index: 110; }
 
   /* The words */
-  .step { position: absolute; pointer-events: none; opacity: 0; translate: 0 18px; transition: opacity 180ms, translate 180ms; }
+  .step { position: absolute; pointer-events: none; }
+  .note { opacity: 0; }
   .step > * { pointer-events: none; }
-  .stage[data-step="0"] .step[data-step="0"], .stage[data-step="1"] .step[data-step="1"], .stage[data-step="2"] .step[data-step="2"] { opacity: 1; translate: none; transition: opacity 420ms 260ms, translate 520ms var(--ease-out) 260ms; }
   .stage[data-step="0"] .step[data-step="0"] :is(a, p), .stage[data-step="2"] .step[data-step="2"] a { pointer-events: auto; }
   .hero { left: var(--left); right: var(--left); top: calc(var(--bar) + clamp(20px, 5svh, 56px)); display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); gap: 24px clamp(32px, 5vw, 96px); align-items: end; }
   h1 { font-size: clamp(42px, min(7.4vw, 13svh), 124px); line-height: 0.94; }
   .aside { max-width: 440px; justify-self: end; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
   .status { margin-top: 14px; color: var(--ink-2); font-size: 14px; }
-  .note { left: var(--left); width: var(--words); top: 50%; translate: 0 calc(-50% + 18px); }
-  .stage[data-step="1"] .note[data-step="1"], .stage[data-step="2"] .note[data-step="2"] { translate: 0 -50%; }
+  .note { left: var(--left); width: var(--words); top: 50%; }
   .note h2 { font-size: clamp(32px, 3.5vw, 54px); }
   .note .lede { margin-top: 20px; }
   .note .lede + .lede { margin-top: 12px; }
@@ -130,13 +125,10 @@ const picture = (screen: (typeof sample.screens)[number], scheme: "light" | "dar
   @media (max-width: 999px) {
     .hero { grid-template-columns: 1fr; gap: 18px; }
     .aside { justify-self: start; max-width: 560px; }
-    .note { top: calc(var(--bar) + 16px); width: auto; right: var(--left); translate: 0 18px; }
-    .stage[data-step="1"] .note[data-step="1"], .stage[data-step="2"] .note[data-step="2"] { translate: none; }
+    .note { top: calc(var(--bar) + 16px); width: auto; right: var(--left); }
     .note .lede { margin-top: 10px; max-width: 62ch; }
-    .stage[data-close] .part { opacity: 0; transition: opacity 120ms; }
   }
   @media (max-width: 699px) {
-    .tour { height: 420svh; } #canvas { top: 110svh; } #edit { top: 220svh; }
     .hero { top: calc(var(--bar) + 14px); }
     h1 { font-size: clamp(38px, 12.4vw, 60px); }
     .note h2 { font-size: 31px; }
