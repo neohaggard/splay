@@ -134,7 +134,12 @@ const step = (name: string, run: () => Promise<void>) => test(name, { timeout: 3
     failed = true
     const pictures = join(repo, ".artifacts/e2e")
     mkdirSync(pictures, { recursive: true })
-    for (const [at, page] of (desktop.running?.windows() ?? []).entries()) await page.screenshot({ path: join(pictures, `desktop-${at + 1}.png`), timeout: 5000 }).catch(() => {})
+    for (const [at, page] of (desktop.running?.windows() ?? []).entries()) {
+      await page.screenshot({ path: join(pictures, `desktop-${at + 1}.png`), timeout: 5000 }).catch(() => {})
+      const holds = await page.locator("#root").ariaSnapshot({ timeout: 5000 }).catch(() => "nothing that can be read")
+      const picture = await page.screenshot({ type: "jpeg", quality: 35, timeout: 5000 }).catch(() => undefined)
+      console.error(`Window ${at + 1} (${await page.evaluate(() => `${document.visibilityState}, ${document.hasFocus()}`)}) holds:\n${holds}\nPICTURE${picture?.toString("base64")}`)
+    }
     console.error(`See ${relative(repo, pictures)}. The log says:\n${desktop.log}`)
     throw error
   }
