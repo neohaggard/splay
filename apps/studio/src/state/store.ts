@@ -133,3 +133,6 @@ export const report = (error: unknown) => {
 
 const NO_TOKENS: Token[] = []
 export const useTokens = () => useStudio(s => s.project?.tokens ?? NO_TOKENS)
+const NO_LAYERS: Layer[] = []
+/** What is on a screen; nothing until it has said so. */
+export const useLayers = (board: string) => useStudio(s => s.layers[board] ?? NO_LAYERS)

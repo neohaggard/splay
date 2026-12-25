@@ -12,10 +12,8 @@ import { entry } from "../lib/styles"
 import { isComponent, flatten, type Layer } from "../state/levels"
 import { layerName, useLayerInfo } from "../state/names"
 import { selectBoard, selectLayer } from "../state/selection"
-import { set, useStudio, type Board } from "../state/store"
+import { set, useLayers, useStudio, type Board } from "../state/store"
 import { FlowGlyph } from "../inspector/glyphs"
-
-const NONE: Layer[] = []
 
 /** The app as one tree: its parts, their screens, and what each screen is made of. */
 export function ScreensTree({ find }: { find: string }) {
@@ -57,7 +55,7 @@ const matches = (b: Board, s: Screen, find: string) => s.title.toLowerCase().inc
 
 function ScreenRow({ board, screen, hue, find, lone }: { board: Board; screen: Screen; hue: number; find: string; lone?: boolean }) {
   const twin = useStudio(s => !!s.project && !board.extra && alsoCalled(screen, s.project))
-  const active = useStudio(s => s.active === board.id), bare = useStudio(s => s.active === board.id && !s.selection.length), broken = useStudio(s => s.frames[board.id]?.status === "error"), layers = useStudio(s => s.layers[board.id] ?? NONE)
+  const active = useStudio(s => s.active === board.id), bare = useStudio(s => s.active === board.id && !s.selection.length), broken = useStudio(s => s.frames[board.id]?.status === "error"), layers = useLayers(board.id)
   const [open, setOpen] = useState(false), found = !!find && !screen.title.toLowerCase().includes(find) && layerMatches(layers, find)
   useEffect(() => { if (active && !bare) setOpen(true) }, [active, bare])
   const showing = (open || found) && layers.length > 0
