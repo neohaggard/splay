@@ -3,9 +3,11 @@ import { PreviewError } from "./PreviewError.ts"
 
 /** The first port that is free on this machine, from a starting point. It can be gone a moment later. */
 export async function freePort(from: number): Promise<number> {
+  // An address this machine doesn't have, or has no IPv6 for, can't be taken by anyone
+  const isMissing = (error: NodeJS.ErrnoException) => error.code === "EADDRNOTAVAIL" || error.code === "EAFNOSUPPORT"
   const isFree = (port: number, host: string) => new Promise<boolean>((resolve) => {
     const probe = net.createServer()
-    probe.once("error", (error: NodeJS.ErrnoException) => resolve(error.code === "EADDRNOTAVAIL"))
+    probe.once("error", (error: NodeJS.ErrnoException) => resolve(isMissing(error)))
     probe.listen(port, host, () => probe.close(() => resolve(true)))
   })
   // Every address of this machine, because a browser asks `localhost` under each of them
