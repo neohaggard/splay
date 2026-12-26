@@ -1,0 +1,6 @@
+{
+  "extends": "../../packages/engine/tsconfig.json",
+  "compilerOptions": { "typeRoots": ["node_modules/@types"], "lib": ["ES2023", "DOM"] },
+  "include": ["src", "test", "scripts"],
+  "exclude": []
+}

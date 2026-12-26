@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url"
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..")
 
 /** The slowest first, so nothing long is left for the end. */
-const FOLDERS = ["packages/bridge", "apps/studio", "packages/cli", "packages/server", "apps/site", "packages/engine", "packages/protocol"]
+const FOLDERS = ["packages/bridge", "apps/studio", "packages/cli", "packages/server", "apps/site", "packages/engine", "apps/desktop", "packages/protocol"]
 
 /** What must be finished first. The command carries the studio inside it. */
 const AFTER: Record<string, Record<string, string>> = { build: { "packages/cli": "apps/studio" } }

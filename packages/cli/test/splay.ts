@@ -1,5 +1,6 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process"
 import { join } from "node:path"
+import type { FromCommand } from "@splay/protocol"
 
 export const bin = join(import.meta.dirname, "../bin/splay.cjs")
 
@@ -11,11 +12,14 @@ export class Splay {
   output = ""
   readonly child: ChildProcess
   readonly ended: Promise<number | null>
+  /** What it told the app that started it. */
+  readonly told: FromCommand[] = []
 
-  constructor(args: string[], options: { cwd?: string; home: string; env?: NodeJS.ProcessEnv }) {
-    this.child = spawn(node, [bin, ...args], { cwd: options.cwd, env: { ...process.env, NO_COLOR: "1", SPLAY_HOME: options.home, ...options.env }, stdio: ["ignore", "pipe", "pipe"] })
+  constructor(args: string[], options: { cwd?: string; home: string; env?: NodeJS.ProcessEnv; /** Start it as the desktop app does, with a channel. */ byApp?: boolean }) {
+    this.child = spawn(node, [bin, ...args], { cwd: options.cwd, env: { ...process.env, NO_COLOR: "1", SPLAY_HOME: options.home, ...options.env }, stdio: ["ignore", "pipe", "pipe", ...(options.byApp ? ["ipc" as const] : [])] })
     this.child.stdout!.on("data", (data) => (this.output += data))
     this.child.stderr!.on("data", (data) => (this.output += data))
+    this.child.on("message", (message) => this.told.push(message as FromCommand))
     this.ended = new Promise((done) => this.child.once("exit", done))
   }
 

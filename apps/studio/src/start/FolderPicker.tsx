@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 
 import type { Api } from "@splay/protocol"
 import { Dialog } from "@base-ui/react/dialog"
@@ -26,13 +26,19 @@ export function FolderPicker({ open, onClose }: { open: boolean; onClose: () => 
 /** Folders on this machine, with the ones that are Expo apps ready to open. */
 function Picker({ onClose }: { onClose: () => void }) {
   const [at, setAt] = useState<Listing | null>(null), [problem, setProblem] = useState<string>(), [typed, setTyped] = useState<string>()
-  const go = (path?: string) => client.call("projects.browse", { path }).then(l => { setAt(l); setProblem(undefined) }, e => { setAt(null); setProblem((e as Error).message); setTyped(path) })
+  const asked = useRef(0)
+  const go = async (path?: string) => {
+    // A folder can take longer to read than the one asked for after it
+    const turn = ++asked.current, answer = await client.call("projects.browse", { path }).then(listing => ({ listing }), e => ({ problem: (e as Error).message }))
+    if (turn !== asked.current) return
+    if ("listing" in answer) { setAt(answer.listing); setProblem(undefined) } else { setAt(null); setProblem(answer.problem); setTyped(path) }
+  }
   useEffect(() => { void go() }, [])
   const pick = (root: string) => { onClose(); void openProject({ root }) }, sorted = at?.entries.toSorted((a, b) => Number(b.isExpo) - Number(a.isExpo) || a.name.localeCompare(b.name))
   return (
     <>
       <div className="flex items-center justify-between px-4 pt-4 pb-3"><Dialog.Title className="text-xl font-bold tracking-tight">Open your app</Dialog.Title><Dialog.Close aria-label="Close" className="tap grid size-7 place-items-center rounded-md text-ink-2 hover:bg-well"><X size={15} /></Dialog.Close></div>
-      <div className="flex items-center gap-1.5 px-4 pb-3"><IconButton label="Up one folder" disabled={!at?.parent && !problem} onClick={() => void go(at?.parent)}><ArrowUp size={15} /></IconButton><TextField label="Folder" value={at?.path ?? typed ?? ""} onCommit={v => void go(v)} className="flex-1" /></div>
+      <div className="flex items-center gap-1.5 px-4 pb-3"><IconButton label="Up one folder" disabled={!at?.parent && !problem} onClick={() => void go(at?.parent)}><ArrowUp size={15} /></IconButton><TextField label="Folder" /* What is typed before the first folder is there would be mixed up with it */ disabled={!at && !problem} value={at?.path ?? typed ?? ""} onCommit={v => void go(v)} className="flex-1" /></div>
       <div className="min-h-0 flex-1 overflow-y-auto border-t border-line p-2">
         {problem && <p role="alert" className="px-2.5 py-3 text-base text-bad">{problem}</p>}
         {sorted?.map(e => e.isExpo

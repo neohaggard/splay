@@ -5,7 +5,7 @@ import type { ElementInfo, Rect } from "@splay/protocol"
 import { entry, nearest, num, roleOf, shortToken, sideEntry, SIDES, sidesOf, stops, type Side } from "../lib/styles"
 import { commit, preview, type Changes, type NewValue } from "../state/edit"
 import { flatten, type Level } from "../state/levels"
-import { useStudio } from "../state/store"
+import { useLayers, useTokens } from "../state/store"
 import { camera } from "./camera"
 
 interface HandlesProps { board: string; level: Level; info: ElementInfo; rect: Rect }
@@ -18,7 +18,7 @@ const u = (n: number) => `calc(${n} * var(--u))`
 
 /** Spacing, size and corners, changed where you see them. Dragging clicks onto the theme's own steps; hold ⌘ to move freely. */
 export function Handles({ board, level, info, rect }: HandlesProps) {
-  const tokens = useStudio(s => s.project?.tokens ?? []), layers = useStudio(s => s.layers[board] ?? [])
+  const tokens = useTokens(), layers = useLayers(board)
   const [drag, setDrag] = useState<{ prop: string; value: number; token?: string; label: string } | null>(null)
 
   const grab = (grip: Grip) => (e: ReactPointerEvent<HTMLElement>) => {

@@ -163,3 +163,14 @@ test("an app that draws nothing is said once, and not as screens waiting for eac
   await expect.poll(() => first!.evaluate(e => e.isConnected)).toBe(false)
   await expect(page.locator(".board[data-up]")).toHaveCount(13, { timeout: 15_000 })
 })
+
+test("the window's own buttons get room in the app, and none in a tab", async ({ studio, page }) => {
+  await studio.open()
+  const menu = page.getByRole("button", { name: "Shoal, menu" }), left = async () => (await menu.boundingBox())!.x
+  expect(await left()).toBe(8)
+  await page.evaluate(() => { const { style } = document.documentElement; style.setProperty("--titlebar-x", "76px"); style.setProperty("--titlebar-height", "44px") })
+  expect(await left()).toBe(84)
+  await page.setViewportSize({ width: 800, height: 600 })
+  const boxes = await page.locator("header").first().getByRole("button").evaluateAll(all => all.map(b => b.getBoundingClientRect()).filter(r => r.width).map(r => [r.left, r.right] as const).sort((a, b) => a[0] - b[0]))
+  boxes.slice(1).forEach(([start], i) => expect(start).toBeGreaterThanOrEqual(boxes[i]![1]))
+})

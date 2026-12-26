@@ -34,9 +34,11 @@ bun run test:e2e
 
 `test` runs every folder's suite, three at a time. To run only the ones you touched, name them: `bun run test engine studio`. `test:e2e` opens the built Splay on a copy of the sample app in a real browser and works through the main journey, checking the files after each step.
 
+If you changed the desktop app, `bun run package:desktop` makes it and `bun run test:desktop` uses it the way a person does. That works on a Mac with Apple silicon, and on Linux for testing only (without a screen, put `xvfb-run -a` in front).
+
 If you changed how edits are written, also run `bun run --cwd packages/engine corpus shoal`. It makes real edits to the sample app and checks that each one can be undone exactly.
 
-GitHub runs all of this on every pull request, the main journey on a Mac and the rest on Linux.
+GitHub runs all of this on every pull request, the main journey and the desktop app on a Mac and the rest on Linux.
 
 ## Commits
 
@@ -60,6 +62,6 @@ If a choice might be questioned later, add a few lines to `docs/decisions`: what
 2. Commit that as `chore(release): 0.2.0`, and wait for CI to pass.
 3. Tag it and push the tag: `git tag v0.2.0 && git push origin v0.2.0`.
 
-GitHub then runs every check again, packs `splay.tgz`, installs it to see that it works, and publishes the release with the changelog's words. The website is published from `main` on every push.
+GitHub then runs every check again, packs `splay.tgz`, installs it to see that it works, and publishes it and the tested `Splay.dmg` as a release with the changelog's words. The website is published from `main` on every push.
 
 By contributing, you agree that your work is under the [Apache-2.0 licence](LICENSE).

@@ -9,4 +9,4 @@ import "./styles/theme.css"
 
 startTheme()
 start()
-createRoot(document.getElementById("root")!).render(<StrictMode><Crash><App /></Crash></StrictMode>)
+createRoot(document.getElementById("root")!).render(<StrictMode><div className="titlebar" /><Crash><App /></Crash></StrictMode>)

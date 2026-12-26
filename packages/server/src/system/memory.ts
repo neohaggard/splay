@@ -10,37 +10,38 @@ interface Stored { recent: RecentProject[]; params: Record<string, Record<string
 
 /**
  * Splay's own memory: recent projects and example params. It lives in `~/.splay` (or `SPLAY_HOME`), never in a project,
- * and is readable only by the user.
+ * and is readable only by the user. Several Splays can run at once, so nothing is held here: each change starts from what
+ * is in the file now, and never brings back what another one has since replaced.
  */
 export class Memory {
   readonly dir: string
-  private data: Stored
 
   constructor(dir = process.env.SPLAY_HOME ?? join(homedir(), ".splay")) {
     this.dir = dir
     mkdirSync(dir, { recursive: true, mode: 0o700 })
-    this.data = this.load()
   }
 
   /** Recent projects, newest first. `missing` marks folders that have since moved or gone. */
   recent(): (RecentProject & { missing?: boolean })[] {
-    return this.data.recent.map((project) => (existsSync(project.root) ? project : { ...project, missing: true }))
+    return this.load().recent.map((project) => (existsSync(project.root) ? project : { ...project, missing: true }))
   }
 
   /** Puts a project at the top of the recent list. */
   remember(root: string, name: string, icon?: string): void {
-    this.data.recent = [{ name, root, at: Date.now(), icon }, ...this.data.recent.filter((p) => p.root !== root)].slice(0, 12)
-    this.save()
+    const stored = this.load()
+    stored.recent = [{ name, root, at: Date.now(), icon }, ...stored.recent.filter((p) => p.root !== root)].slice(0, 12)
+    this.save(stored)
   }
 
   /** The example params the user chose, by screen. */
   params(root: string): Record<string, Record<string, string>> {
-    return this.data.params[root] ?? {}
+    return this.load().params[root] ?? {}
   }
 
   setParams(root: string, screen: string, params: Record<string, string>): void {
-    this.data.params[root] = { ...this.params(root), [screen]: params }
-    this.save()
+    const stored = this.load()
+    stored.params[root] = { ...stored.params[root], [screen]: params }
+    this.save(stored)
   }
 
   /** A private folder for one purpose: `~/.splay/<kind>`. */
@@ -61,9 +62,9 @@ export class Memory {
   }
 
   /** Written beside and renamed over, so a crash can't leave half a file. */
-  private save(): void {
+  private save(stored: Stored): void {
     const path = join(this.dir, "memory.json")
-    writeFileSync(`${path}.${process.pid}`, JSON.stringify(this.data, null, 2), { mode: 0o600 })
+    writeFileSync(`${path}.${process.pid}`, JSON.stringify(stored, null, 2), { mode: 0o600 })
     renameSync(`${path}.${process.pid}`, path)
   }
 }

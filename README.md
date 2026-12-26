@@ -19,6 +19,17 @@ Splay opens your real project and lays every screen on one canvas, running. Clic
 
 ## Install
 
+### As an app
+
+For a Mac with Apple silicon and macOS 13 or newer. You don't need Node.
+
+1. Download [Splay.dmg](https://github.com/neohaggard/splay/releases/latest/download/Splay.dmg), open it, and drag Splay to Applications.
+2. Open Splay. macOS stops it the first time, because it isn't signed by Apple. Go to System Settings → Privacy & Security, and press **Open Anyway** beside Splay.
+
+Then open your own app, or press **Try the sample**. Your app needs Expo Router, with its packages installed.
+
+### As a command
+
 You need Node 22.23.4 or newer. This installs the `splay` command, then opens its sample app in your browser:
 
 ```sh
@@ -35,7 +46,7 @@ splay
 
 `--allow-remote=root` lets npm 12 and newer install this one file from GitHub, which they otherwise refuse. Run the line again to update. Splay isn’t on npm: the package called `splay` there is someone else’s.
 
-Splay is tested in Chrome, and works in other Chromium browsers. Its screens have also been tried by hand in Safari’s engine. Firefox hasn’t been tried.
+The command opens in your browser. Splay is tested in Chrome, and works in other Chromium browsers. Its screens have also been tried by hand in Safari’s engine. Firefox hasn’t been tried.
 
 ## What it does to your code
 
@@ -73,11 +84,14 @@ bun run build
 bun start --sample
 ```
 
+To make the desktop app, on a Mac with Apple silicon, run `bun run package:desktop` after the build. You'll find `Splay.app` in `.artifacts/desktop`.
+
 ## Find your way around
 
 | Folder | What’s in it |
 | --- | --- |
 | [`apps/studio`](apps/studio) | The canvas and its panels |
+| [`apps/desktop`](apps/desktop) | The desktop app |
 | [`apps/site`](apps/site) | The website and docs |
 | [`packages/protocol`](packages/protocol) | What the parts say to each other |
 | [`packages/engine`](packages/engine) | Reads the project and writes edits |

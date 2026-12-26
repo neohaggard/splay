@@ -1,0 +1,21 @@
+{
+  "name": "@splay/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "icon": "node scripts/icon.ts"
+  },
+  "dependencies": { "@splay/protocol": "workspace:*" },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@types/node": "^24.0.0",
+    "electron": "45.8.2",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -123,7 +123,16 @@
 /* Whatever floats is lighter in dark, so the wells on it have to be as well. */
 :root[data-theme="dark"] .afloat { --lifted: oklch(0.47 0.012 165); --well: oklch(0.31 0.009 165); --well-2: oklch(0.36 0.01 165); --line: oklch(0.34 0.009 165); }
 
+/*
+  In the Mac app the window's buttons lie on the page, and the page says where the window can be dragged. The browser gives the
+  room beside the buttons; in a tab, and when the window fills the screen, there are none and both are 0. What comes later in the
+  page wins, so what can be pressed there takes its own place out of it.
+*/
+:root { --titlebar-x: env(titlebar-area-x, 0px); --titlebar-height: env(titlebar-area-height, 0px); }
+@utility titlebar { position: fixed; inset: 0 0 auto; height: var(--titlebar-height); pointer-events: none; -webkit-app-region: drag; }
+
 @layer base {
+  header button, [data-base-ui-portal] > * { -webkit-app-region: no-drag; }
   html, body, #root { height: 100%; }
   svg { flex-shrink: 0; }
   html { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }

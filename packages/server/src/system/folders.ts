@@ -17,7 +17,7 @@ export class FolderBrowser {
         .filter((entry) => !entry.name.startsWith(".") && entry.name !== "node_modules" && (entry.isDirectory() || entry.isSymbolicLink()))
         .map((entry) => entry.name)
     } catch {
-      throw new SplayError(`Your Mac didn't let Splay look in ${basename(folder)}.`, "Allow your terminal under System Settings → Privacy & Security → Files and Folders.", 403)
+      throw new SplayError(`Your Mac didn't let Splay look in ${basename(folder)}.`, "Allow Splay, or the terminal you started it from, under System Settings → Privacy & Security → Files and Folders.", 403)
     }
 
     const entries = names

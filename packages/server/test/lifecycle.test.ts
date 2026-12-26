@@ -140,6 +140,16 @@ describe("nothing is left behind", () => {
   })
 })
 
+test("two Splays that run at once keep each other's recent projects and example params", () => {
+  const [one, two] = [new Memory(app.home), new Memory(app.home)]
+  one.remember(app.root, "Tiny")
+  two.remember(app.base, "Other")
+  one.setParams(app.root, "/a", { id: "1" })
+  two.setParams(app.root, "/b", { id: "2" })
+  expect(one.recent().map((project) => project.name)).toEqual(["Other", "Tiny"])
+  expect(one.params(app.root)).toEqual({ "/a": { id: "1" }, "/b": { id: "2" } })
+})
+
 describe("the sample", () => {
   test("is remade when Splay ships another, and a copy someone edited is kept", async () => {
     const memory = new Memory(app.home)

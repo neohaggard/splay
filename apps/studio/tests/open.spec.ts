@@ -114,3 +114,31 @@ test("a mistake of ours says so and offers a way on, instead of an empty page", 
   await page.getByRole("button", { name: "Load again" }).click()
   await expect(page.getByRole("button", { name: "Try the sample" })).toBeVisible()
 })
+
+test("something can be selected before its screen has said what is on it", async ({ studio, page }) => {
+  await page.addInitScript(() => { if (window === top) addEventListener("message", e => { if (e.data?.type === "tree") e.stopImmediatePropagation() }) })
+  await studio.open()
+  await studio.zoomTo("/")
+  await studio.click("/", 200, 330)
+  await expect(studio.heading).toHaveText("Hero")
+  await expect(page.locator("[data-handle=radius]")).toBeVisible()
+  await expect(studio.layer("Hero")).toHaveCount(0)
+})
+
+test("a folder that takes long to read doesn't get in the way of what is typed", async ({ page }) => {
+  await page.goto("/")
+  await page.evaluate(async () => {
+    const { client } = await import("/src/client/index.ts" as string), call = client.call.bind(client)
+    client.call = async (method: string, input: { path?: string }) => { if (method === "projects.browse" && !input.path?.endsWith("tideline-site")) await new Promise(r => setTimeout(r, 800)); return call(method, input) }
+  })
+  await page.getByRole("button", { name: "Open your app" }).click()
+  const dialog = page.getByRole("dialog"), folder = dialog.getByRole("textbox", { name: "Folder" })
+  await expect(folder).toBeDisabled()
+  await expect(folder).toHaveValue("/Users/noor/Code")
+  await dialog.getByRole("button", { name: "harbour-api" }).click()
+  await folder.fill("/Users/noor/Code/tideline-site")
+  await folder.press("Enter")
+  await expect(dialog.getByRole("button", { name: "app", exact: true })).toBeVisible()
+  await page.waitForTimeout(1200)
+  await expect(folder).toHaveValue("/Users/noor/Code/tideline-site")
+})
