@@ -24,7 +24,7 @@ export function Start() {
   useEffect(() => { client.call("projects.recent", {}).then(setRecent, () => setRecent([])) }, [])
 
   return (
-    <main className="relative flex h-full overflow-hidden bg-desk" aria-busy={opening}>
+    <main className="relative flex h-full overflow-hidden bg-desk pt-[var(--titlebar-height)]" aria-busy={opening}>
       <div className="relative z-10 flex w-[min(560px,100%)] shrink-0 flex-col justify-center overflow-y-auto px-[clamp(24px,5vw,76px)] py-10">
         <Fan count={4} open colours size={46} className="mb-7 -ml-1.5" />
         <h1 className="wider text-hero max-w-[10ch] font-bold text-balance max-sm:text-[42px] max-sm:leading-[43px]">See your whole app at once</h1>

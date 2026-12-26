@@ -25,7 +25,7 @@ export function TopBar() {
   const { project, mode, canUndo, canRedo, leftOpen, rightOpen } = useStudio()
   if (!project) return null
   return (
-    <header className="relative z-30 flex h-11 shrink-0 items-center gap-1 border-b border-line bg-sheet px-2">
+    <header className="relative z-30 flex h-11 shrink-0 items-center gap-1 border-b border-line bg-sheet pr-2 pl-[calc(8px+var(--titlebar-x))]">
       <ProjectMenu />
       <IconButton label={leftOpen ? "Hide screens" : "Show screens"} on={leftOpen} onClick={() => set({ leftOpen: !leftOpen, ...(innerWidth < 900 && { rightOpen: false }) })} className="min-[900px]:hidden"><Sidebar size={16} /></IconButton>
       <Menu trigger={<button className={cx(barButton, filled, "ml-1.5 max-sm:hidden")}><Plus size={14} weight="bold" />Insert</button>}>

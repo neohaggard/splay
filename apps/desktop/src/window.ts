@@ -7,6 +7,10 @@ const LAST_EDIT = 500
 /** The studio's own background, so nothing flashes before it draws. */
 const DESK = { light: "#e0e4e1", dark: "#0b0e0d" }
 
+/** No bar of its own: the window's buttons lie in the studio's top bar, which is this high, and `theme.css` makes room for them. */
+const TOP_BAR = 44
+const IN_ONE_PIECE = { titleBarStyle: "hidden", titleBarOverlay: { height: TOP_BAR }, trafficLightPosition: { x: 16, y: 15 } } as const
+
 /** Links the app hands to the browser or the mail app. Anything else could start any program. */
 const OUTSIDE = /^(https?|mailto):/
 
@@ -29,7 +33,8 @@ export class StudioWindow {
     this.surroundings = surroundings
     this.window = new BrowserWindow({
       name: `studio-${place}`, windowStatePersistence: true, title: "Splay",
-      width: 1440, height: 900, minWidth: 720, minHeight: 480,
+      width: 1440, height: 900, minWidth: 800, minHeight: 480,
+      ...(process.platform === "darwin" && IN_ONE_PIECE),
       backgroundColor: nativeTheme.shouldUseDarkColors ? DESK.dark : DESK.light,
       webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false },
     })

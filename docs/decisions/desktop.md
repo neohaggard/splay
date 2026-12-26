@@ -21,5 +21,9 @@ the project needs. The app's own Node goes last, so anything the person has inst
 **It isn't signed by Apple.** That takes a paid certificate. macOS asks people to allow the app once, and we say how rather than have
 them turn the check off. *Cost:* that extra step, and no automatic updates, which need a signature too.
 
+**The window has no bar of its own.** Its buttons lie in the studio's top bar, as in most Mac apps. The browser tells the page how much room they
+take (`titlebar-area-x`), so the studio needs no word from the app and looks the same in a tab, where there is none. *Cost:* the top bar's
+height is written down twice, in `TopBar.tsx` and in `window.ts`.
+
 **The menu leaves the studio's keys alone.** ⌘O already opens the code in an editor, so *Open App…* has no key, and there are no zoom items because
 ⌘+ and ⌘− zoom the canvas. Undo in the menu does what ⌘Z does: it takes back an edit, or typing when a text field has the keyboard.

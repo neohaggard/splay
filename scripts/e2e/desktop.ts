@@ -166,6 +166,20 @@ step("an app opens with every screen running, and nothing is added to it", async
   assert.deepEqual(mine.files(), original)
 })
 
+if (isMac) step("the window has no bar of its own, and its buttons have room in Splay's", async () => {
+  const { page } = studio, bounds = await (await desktop.running.browserWindow(page)).evaluate((window) => ({ whole: window.getBounds(), page: window.getContentBounds() }))
+  assert.deepEqual(bounds.page, bounds.whole)
+  const { room, menu, regions } = await page.evaluate(() => {
+    const css = (at: Element) => getComputedStyle(at).getPropertyValue("-webkit-app-region"), first = document.querySelector("header button")!
+    const probe = document.body.appendChild(Object.assign(document.createElement("div"), { style: "position:fixed;width:var(--titlebar-x);height:var(--titlebar-height)" })), { width, height } = probe.getBoundingClientRect()
+    probe.remove()
+    return { room: { width, height }, menu: first.getBoundingClientRect().left, regions: [css(document.querySelector(".titlebar")!), css(first)] }
+  })
+  assert.equal(room.height, 44)
+  assert.ok(room.width > 50 && menu >= room.width, `${menu} is right of ${room.width}`)
+  assert.deepEqual(regions, ["drag", "no-drag"])
+})
+
 step("an edit is written to its file, and Edit → Undo and Redo work on it", async () => {
   await studio.zoomTo("/")
   await studio.press("/", "Get in before nine", "double")
