@@ -27,7 +27,9 @@ export class AppCopy {
   /** Every file of the app with its text. */
   files(): Record<string, string> {
     const walk = (folder: string): string[] => readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? (entry.name === ".expo" ? [] : walk(join(folder, entry.name))) : entry.isSymbolicLink() ? [] : [join(folder, entry.name)]))
-    return Object.fromEntries(walk(this.folder).sort().map((file) => [relative(this.folder, file), readFileSync(file, "base64")]))
+    // Splay saves into a file beside the real one and renames it, so that one can be gone by the time it is read
+    const text = (file: string) => { try { return readFileSync(file, "base64") } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error } }
+    return Object.fromEntries(walk(this.folder).sort().flatMap((file) => { const now = text(file); return now === undefined ? [] : [[relative(this.folder, file), now]] }))
   }
 }
 
