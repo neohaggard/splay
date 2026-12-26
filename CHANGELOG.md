@@ -2,7 +2,7 @@
 
 What changed for people who use Splay. Versions follow [Semantic Versioning](https://semver.org). Before 1.0, a new minor version can change how things work.
 
-## Unreleased
+## 0.2.0 (2026-12-26)
 
 - **Splay is an app too.** On a Mac with Apple silicon, download it and open it like any other, without a terminal or Node. Each window holds one app. The `splay` command stays as it was.
 - Two Splays running at once no longer lose each other's recent projects and example params.
