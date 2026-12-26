@@ -16,7 +16,11 @@ body:
       render: tsx
   - type: input
     id: splay
-    attributes: { label: Splay version, description: "`splay --version`" }
+    attributes: { label: Splay version, description: "`splay --version`, or Splay → About Splay in the app" }
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes: { label: "How do you run Splay?", options: [The Mac app, The command] }
     validations: { required: true }
   - type: input
     id: expo
@@ -24,11 +28,11 @@ body:
     validations: { required: true }
   - type: input
     id: computer
-    attributes: { label: Computer and browser, placeholder: "macOS 26, Chrome 150, Node 24" }
+    attributes: { label: Computer, description: "With the command, your browser and Node too.", placeholder: "macOS 26, Chrome 150, Node 24" }
     validations: { required: true }
   - type: textarea
     id: output
     attributes:
-      label: What the terminal said
-      description: Remove the `#token=…` part of the address if it's there.
+      label: What the terminal or the log said
+      description: In the app, the log is under Help → Show Log. Remove the `#token=…` part of the address if it's there.
       render: text

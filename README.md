@@ -26,7 +26,7 @@ For a Mac with Apple silicon and macOS 13 or newer. You don't need Node.
 1. Download [Splay.dmg](https://github.com/neohaggard/splay/releases/latest/download/Splay.dmg), open it, and drag Splay to Applications.
 2. Open Splay. macOS stops it the first time, because it isn't signed by Apple. Go to System Settings → Privacy & Security, and press **Open Anyway** beside Splay.
 
-Then open your own app, or press **Try the sample**. Your app needs Expo Router, with its packages installed.
+Then open your own app, or press **Try the sample**. Your app needs Expo Router, with its packages installed. To update, download it again and replace the one you have. The app doesn't update itself.
 
 ### As a command
 
