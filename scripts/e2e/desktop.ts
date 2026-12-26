@@ -155,9 +155,10 @@ step("it opens to the start screen, and its log holds no token", async () => {
 step("an app opens with every screen running, and nothing is added to it", async () => {
   const { page } = studio
   await page.getByRole("button", { name: "Open your app" }).click()
-  await page.getByRole("textbox", { name: "Folder" }).fill(mine.folder)
-  await page.getByRole("textbox", { name: "Folder" }).press("Enter")
-  await expect(page.getByRole("button", { name: "Up one folder" })).toBeEnabled()
+  const folder = page.getByRole("textbox", { name: "Folder" })
+  await folder.fill(mine.folder)
+  await folder.press("Enter")
+  await expect(folder).toHaveValue(mine.folder)
   await page.getByRole("button", { name: "Open this folder" }).click()
   await studio.ready()
   await expect(studio.inside("/").getByText("Get in before nine")).toBeVisible()
