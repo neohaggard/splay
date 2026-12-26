@@ -15,14 +15,14 @@ const KEYS: [string, string][] = [["Select", "Click"], ["Go deeper", "Double-cli
 
       <section id="start">
         <h2>Getting started</h2>
-        <p>On a Mac with Apple silicon and macOS 13 or newer, <a href={DMG}>download Splay</a> and drag it to Applications. The first time, macOS stops it because it isn’t signed by Apple. Go to System Settings, then Privacy &amp; Security, and press <b>Open Anyway</b>. Each window holds one app, and closing it ends everything Splay started for it.</p>
+        <p>On a Mac with Apple silicon and macOS 13 or newer, <a href={DMG}>download Splay</a> and drag it to Applications. The first time, macOS stops it because it isn’t signed by Apple. Go to System Settings, then Privacy &amp; Security, and press <b>Open Anyway</b>. Each window holds one app, and closing it ends everything Splay started for it. To get a newer version, download it again and replace the one you have.</p>
         <p>Or use it from a terminal. You need Node 22.23.4 or newer. This installs the <code>splay</code> command from GitHub, which npm 12 and newer only do with <code>--allow-remote=root</code>. Run it again to get a newer version.</p>
         <div class="paper"><Command lines={[INSTALL]} /></div>
         <p>Then open the sample app. The first time, this also installs the sample’s own packages.</p>
         <div class="paper"><Command lines={[SAMPLE]} /></div>
         <p>To open your own app, give its folder, or run <code>splay</code> inside it. It needs Expo and Expo Router, with its packages already installed.</p>
         <div class="paper"><Command lines={["splay path/to/my-app"]} /></div>
-        <p>Splay prints an address and opens it in your browser. The screens appear once your app has built. Press Ctrl+C to stop.</p>
+        <p>The command prints an address and opens it in your browser. The screens appear once your app has built. Press Ctrl+C to stop.</p>
         <dl class="table">
           <div><dt><code>--port 4600</code></dt><dd>Uses that port. Otherwise it’s 4500, or the next free one.</dd></div>
           <div><dt><code>--no-open</code></dt><dd>Prints the address without opening the browser.</dd></div>

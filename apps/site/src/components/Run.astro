@@ -1,5 +1,5 @@
 ---
-import { INSTALL, REPO, SAMPLE } from "../data/commands"
+import { DMG, INSTALL, REPO, SAMPLE } from "../data/commands"
 import Command from "./Command.astro"
 import Fan from "./Fan.astro"
 
@@ -9,12 +9,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "")
   <div class="wrap">
     <div class="words">
       <h2 id="run-title">Try it on your app</h2>
-      <p>With Node 22.23.4 or newer, these lines install Splay and open its sample app in your browser.</p>
-      <p>To open your own app, give its folder in place of <code>--sample</code>.</p>
+      <p>On a Mac, Splay is an app like any other. Open it, then choose your own project or the sample.</p>
+      <p>Or run it from a terminal, and it opens in your browser. Give your app’s folder in place of <code>--sample</code>.</p>
     </div>
     <div class="paper">
+      <div class="app">
+        <h3>The Mac app</h3>
+        <p>For Apple silicon and macOS 13 or newer. It isn’t signed by Apple, so <a href={`${base}/docs/#start`}>the first time takes one more step</a>.</p>
+        <a class="button" href={DMG}>Download for Mac</a>
+      </div>
+      <h3>From a terminal, with Node 22.23.4 or newer</h3>
       <Command lines={[INSTALL, SAMPLE]} />
-      <p><a href={`${base}/docs/`}>Read the docs</a><a href={REPO}>Source on GitHub</a></p>
+      <p class="more"><a href={`${base}/docs/`}>Read the docs</a><a href={REPO}>Source on GitHub</a></p>
     </div>
   </div>
   <footer class="wrap">
@@ -30,11 +36,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "")
   .words > p { margin-top: 24px; max-width: 480px; font-size: clamp(17px, 1.25vw, 20px); font-weight: 500; }
   .words > p + p { margin-top: 12px; }
   .paper { border-radius: 16px; background: var(--sheet); color: var(--ink); box-shadow: var(--lift); overflow: hidden; }
-  .paper > p { display: flex; justify-content: space-between; gap: 16px; padding: 15px 22px; border-top: 1px solid var(--line); font-size: 15px; }
+  .app { padding: 24px 22px; border-bottom: 1px solid var(--line); }
+  .app > p { margin-block: 6px 18px; max-width: 46ch; color: var(--ink-2); font-size: 15px; text-wrap: pretty; }
+  h3 { font-size: 16px; font-weight: 640; letter-spacing: 0; }
+  .paper > h3 { padding: 22px 22px 0; }
+  .paper :global(pre) { padding-top: 14px; }
+  .more { display: flex; justify-content: space-between; gap: 16px; padding: 15px 22px; border-top: 1px solid var(--line); font-size: 15px; }
   .paper span { color: var(--ink-2); }
   footer { display: flex; align-items: center; justify-content: space-between; margin-top: clamp(64px, 12svh, 130px); padding-block: 26px; font-size: 15px; font-weight: 540; }
   .logo { display: inline-flex; align-items: center; gap: 9px; font-stretch: 125%; font-weight: 760; font-size: 18px; letter-spacing: -0.035em; }
   .logo :global(svg) { --fan-0: var(--raise); }
   @media (max-width: 899px) { .run > .wrap:first-child { grid-template-columns: 1fr; align-items: start; min-height: 0; } }
-  @media (max-width: 599px) { .paper :global(pre) { padding: 22px 14px 22px 18px; } .paper :global(code) { font-size: 12.2px; } }
+  @media (max-width: 599px) { .paper :global(pre) { padding: 14px 14px 22px 18px; } .paper :global(code) { font-size: 12.2px; } }
 </style>

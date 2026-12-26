@@ -1,6 +1,6 @@
 # splay
 
-The `splay` command. It checks the project, starts the server and opens the studio in your browser.
+The `splay` command. It checks the project, starts the server and opens the studio in your browser. On a Mac you can have [the app](https://github.com/neohaggard/splay/releases/latest/download/Splay.dmg) instead, which runs this same command and needs no terminal or Node.
 
 ```sh
 npm install -g --allow-remote=root https://github.com/neohaggard/splay/releases/latest/download/splay.tgz
